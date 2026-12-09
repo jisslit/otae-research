@@ -1,0 +1,185 @@
+<script>
+/* ── Otaelove 双语层 ──────────────────────────────────────────
+   英文原文 → 中文映射；切换时把文本节点和属性换掉，切回英文用原文恢复。
+   语言选择存 localStorage，下次打开记住。 */
+(function () {
+  var ZH = {
+    /* 标签页 */
+    "Players": "玩家", "Labels": "标签", "Loot": "物资", "Aim": "瞄准",
+    "Radar": "雷达", "Colors": "颜色",
+    /* 页头 */
+    "Save": "保存", "Load": "读取", "No game": "无游戏", "Waiting for game": "等待游戏",
+    /* 通用 */
+    "Visibility": "可见性", "Rendering": "渲染", "Text lines": "文本行",
+    "Preview": "预览", "Ranges": "范围", "Targeting": "目标选择",
+    "Legend": "图例", "Markers": "标记", "Settings": "设置",
+    "Rarity filter": "稀有度过滤", "Weapon": "武器", "Write path": "写入路径",
+    "How it works": "工作原理", "Sources": "数据来源", "Both": "两者",
+    "Look models": "视线模型", "Input angles": "输入角度", "Off": "关闭",
+    "menu": "菜单", "overlay": "叠加层", "exit": "退出",
+    /* Players 页 */
+    "Enable overlay": "启用叠加层",
+    "Master switch for every ESP layer": "ESP 总开关",
+    "Streamer Mode": "直播模式",
+    "Exclude menu and overlay from supported Windows capture. Discord compatibility is not guaranteed.":
+      "在支持的 Windows 捕获中排除菜单与叠加层。不保证 Discord 兼容。",
+    "Capture exclusion: Off": "捕获排除：关闭",
+    "Reader: Waiting for status": "读取器：等待状态",
+    "Reader: idle timing=unavailable | Backend unavailable": "读取器：空闲 timing=unavailable | 后端不可用",
+    "Overlay FPS: Measuring (target 240)": "叠加层帧率：测量中（目标 240）",
+    "Boxes": "方框", "Skeleton": "骨骼", "Head marker": "头部标记",
+    "Chams": "透视高亮",
+    "Highlights the body through geometry": "穿透几何体高亮身体",
+    "Show own character": "显示自己",
+    "ESP range (available game data only)": "ESP 距离（仅可用游戏数据）",
+    "Skeleton range": "骨骼距离",
+    "Line width": "线宽",
+    "What the overlay draws around other characters, and how it decides who counts as friendly.":
+      "叠加层在其他角色周围绘制的内容，以及如何判定友方。",
+    /* Labels 页 */
+    "Text attached to each marker. Every line costs vertical space, so enable only what you read mid-fight.":
+      "每个标记附加的文本。每行都占用垂直空间，只开启战斗中需要读的项。",
+    "Names": "名字", "Held weapon": "手持武器", "Distance": "距离",
+    "Distance in metres": "距离（米）", "Armor": "护甲", "Crouching": "蹲伏",
+    "Health": "血量",
+    "Not replicated for remote players in this build": "本版本远程玩家不复制此项",
+    "Local player only; remote health is not replicated": "仅本地玩家；远程血量不复制",
+    "Shows an A badge when armoured": "有护甲时显示 A 标记",
+    "Weapon label, armour badge": "武器标签、护甲标记",
+    "Name, or the marker id if unnamed": "名字，未命名时显示标记 ID",
+    "How the stack reads on a target, top to bottom:": "目标上的信息堆叠顺序（从上到下）：",
+    "Distance is measured from the camera, matching what the game reports, not from the character root.":
+      "距离从相机测量，与游戏自身报告一致，不基于角色根节点。",
+    "Default marker": "默认标记", "Downed marker": "倒地标记",
+    "Drawn in the clan colour": "以战队颜色绘制",
+    /* Loot 页 */
+    "World items, containers and nodes, filtered by rarity. Rarity filters apply to loose items and loot nodes alike.":
+      "世界物品、容器与节点，按稀有度过滤。稀有度过滤对散落物品与物资节点同样生效。",
+    "Unchecking a tier hides it everywhere it is drawn, including dropped and vehicle loot.":
+      "取消勾选会在所有绘制处隐藏该等级，包括掉落物与车辆物资。",
+    "Loose items": "散落物品", "Containers": "容器", "Doors": "门",
+    "Vehicles": "车辆", "Vehicle markers": "车辆标记", "Vehicle chams": "车辆透视",
+    "Vehicle occupants": "车内乘员", "Vehicle loot": "车辆物资",
+    "Dropped loot": "掉落物资", "Loot nodes": "物资节点",
+    "Include world markers": "包含世界标记",
+    "Seated characters use the vehicle transform; skeletons are suppressed in a car.":
+      "乘员使用车辆变换；车内不绘制骨骼。",
+    "Only when seat data is readable": "仅当座位数据可读时",
+    "Fast loot reveal": "快速物资显示", "Instant Inventory Reveal": "立即显示背包",
+    "Independent of Fast loot. Enable here, then hold left + right click in-game. One sequence per hold; effect unverified.":
+      "与快速物资独立。在此启用后于游戏内按住左右键。每次按住执行一次；效果未验证。",
+    "Independent of No Recoil. Shortens local scan, shine and icon phases; it cannot make server item data arrive sooner. Session only.":
+      "与无后坐独立。缩短本地扫描、发光与图标阶段；无法让服务器物品数据更早到达。仅本次会话。",
+    "Inventory reveal patch: Off": "背包显示补丁：关闭",
+    "No rarity": "无稀有度", "Common": "普通", "Uncommon": "罕见", "Rare": "稀有",
+    "Epic": "史诗", "Legendary": "传说", "Exotic": "异域",
+    /* Aim 页 */
+    "Aim assist": "辅助瞄准", "Silent aim": "静默瞄准",
+    "Aim assist and silent aim always skip dead/zero-health targets. The knocked and civilian filters are independent switches above; unknown state is not inferred from the pose.":
+      "辅助瞄准与静默瞄准始终跳过死亡/零血量目标。倒地与平民为上方独立开关；未知状态不根据姿态推断。",
+    "Aim Assist and Silent Aim skip players with a validated future knockout end time. Does not hide ESP.":
+      "跳过具有已验证击倒结束时间的玩家。不影响 ESP 显示。",
+    "Skip Citizen and Civilian (including hubber) in Aim Assist and Silent Aim.":
+      "在辅助/静默瞄准中跳过市民与平民。",
+    "Ignore civilians": "忽略平民", "Ignore knocked players": "忽略倒地玩家",
+    "Hold key": "按住键", "Hold the bound key to engage": "按住绑定键生效",
+    "Smoothing (0 = direct, 10 = gradual)": "平滑（0 = 直接，10 = 渐进）",
+    "Target group": "目标部位", "Closest body joint": "最近身体关节",
+    "Nearest joint inside the group": "组内最近关节",
+    "Closest target first": "最近目标优先",
+    "Head": "头部", "Chest & spine": "胸与脊柱", "Pelvis & hips": "骨盆与髋",
+    "Arms": "手臂", "Hands & fingers": "手与手指", "Legs": "腿部",
+    "Feet & toes": "脚与脚趾", "Neck & shoulders": "颈与肩", "Face": "面部",
+    "Collision data": "碰撞数据",
+    "Skip targets behind collision geometry": "跳过被几何体遮挡的目标",
+    "Visible only": "仅可见", "FOV radius": "视场半径",
+    "Draw FOV circle": "绘制视场圆", "Aim circle": "瞄准圈",
+    "Aim range": "瞄准距离",
+    "Moves the mouse toward a joint inside the FOV circle. It uses the same camera as the ESP, so it costs no extra reads.":
+      "将鼠标移向视场圈内的关节。与 ESP 使用同一相机，不产生额外读取。",
+    "Shots follow the chosen joint without moving the camera. Hold the bound key. Target group, range, visibility and team filters are shared with the aim assist.":
+      "子弹跟随选定关节而相机不动。按住绑定键。部位/距离/可见性/队伍过滤与辅助瞄准共用。",
+    "It rewrites the look direction the client sends to the server (BattleInputModel) while your camera stays where you are looking. Server-side hit registration and movement prediction see the written angle; the local camera does not move. It cannot beat shotgun spread or a shot that the server rejects for another reason.":
+      "改写客户端发送给服务器的视线方向（BattleInputModel），相机保持你的视角。服务器端命中判定与移动预测看到写入角度；本地相机不移动。无法克服霰弹扩散或被服务器因其他原因拒绝的射击。",
+    "Look = character look models, pinned with the target direction. Input = BattleInputModel yaw/pitch in radians with ShotLookOffset cleared. Both writes each.":
+      "Look = 角色视线模型，锁定目标方向。Input = BattleInputModel 弧度 yaw/pitch，清除 ShotLookOffset。两者各写一次。",
+    "FloatData.Value, WeaponSpreadArgs spread/ray offsets, and visual spread. Class-validated, but server-side effect is not confirmed.":
+      "FloatData.Value、WeaponSpreadArgs 扩散/射线偏移、视觉扩散。经类校验，但服务器端效果未确认。",
+    "No Recoil": "无后坐", "No spread (experimental)": "无扩散（实验）",
+    "Recoil: Off": "后坐：关闭", "Spread: Off": "扩散：关闭",
+    "Mouse calibration": "鼠标校准", "Why calibration matters": "为何校准重要",
+    "It is the number of mouse counts that move the crosshair one pixel, times 100. Run":
+      "使准星移动一个像素所需的鼠标计数 ×100。运行",
+    "with the game focused and enter the value it prints. Left at 100 the assist assumes one count is one pixel and converges far too slowly.":
+      "并保持游戏聚焦，输入它打印的值。保持 100 时假设一个计数即一像素，收敛过慢。",
+    /* Radar 页 */
+    "Show radar": "显示雷达", "Radar range": "雷达距离",
+    "A top-down plot centred on you. The top of the circle is where you are looking.":
+      "以你为中心的俯视图。圆心上方为你的视线方向。",
+    "The outer ring marks the selected range. The centre arrow is you; downed players are drawn as hollow dots.":
+      "外环标记选定范围。中心箭头是你；倒地玩家以空心点表示。",
+    "The visibility switches on the Players page also apply here.":
+      "玩家页的可见性开关同样作用于此处。",
+    /* Colors 页 */
+    "Marker palette. Role colours follow the character's role; the slots below are the shared ones.":
+      "标记配色。角色颜色跟随角色身份；下列为共享槽位。",
+    "Civilian grey, citizen green, cop blue, robber red.":
+      "平民灰、市民绿、警察蓝、劫匪红。",
+    "Clan": "战队", "Clan members": "战队成员", "Target clan members": "瞄准战队成员",
+    "Police": "警察", "Police coworkers": "警察同事", "Target police coworkers": "瞄准警察同事",
+    "Robbers": "劫匪", "Civilian": "平民",
+    /* 无障碍/提示 */
+    "Menu sections": "菜单分区", "Close menu": "关闭菜单", "Close (Esc)": "关闭（Esc）",
+    "Language": "语言"
+  };
+  var ATTRS = ["placeholder", "title", "aria-label"];
+  var lang = localStorage.getItem("ota_lang") || "zh";
+
+  function walk() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      var raw = n.nodeValue;
+      var key = raw ? raw.trim() : "";
+      if (!key || !(key in ZH)) continue;
+      if (!n.__otaEn) n.__otaEn = raw;
+      var base = n.__otaEn;
+      var bk = base.trim();
+      var lead = base.match(/^\s*/)[0], trail = base.match(/\s*$/)[0];
+      var want = lang === "zh" ? ZH[bk] : bk;
+      if (n.nodeValue !== lead + want + trail) n.nodeValue = lead + want + trail;
+    }
+    var els = document.querySelectorAll("[placeholder],[title],[aria-label]");
+    for (var i = 0; i < els.length; i++) {
+      for (var a = 0; a < ATTRS.length; a++) {
+        var at = ATTRS[a];
+        if (!els[i].hasAttribute(at)) continue;
+        var store = "__otaEn_" + at;
+        if (!els[i][store]) els[i][store] = els[i].getAttribute(at);
+        var vb = els[i][store];
+        if (!(vb in ZH)) continue;
+        var vw = lang === "zh" ? ZH[vb] : vb;
+        if (els[i].getAttribute(at) !== vw) els[i].setAttribute(at, vw);
+      }
+    }
+    var btn = document.getElementById("lang");
+    if (btn) btn.textContent = lang === "zh" ? "EN" : "中";
+  }
+
+  window.__otaSetLang = function (l) {
+    lang = l;
+    localStorage.setItem("ota_lang", l);
+    walk();
+  };
+
+  function bind() {
+    var btn = document.getElementById("lang");
+    if (btn) btn.onclick = function () { window.__otaSetLang(lang === "zh" ? "en" : "zh"); };
+    walk();
+    setInterval(walk, 700);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
+</script>

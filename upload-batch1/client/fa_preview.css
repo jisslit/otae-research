@@ -1,0 +1,89 @@
+/* ── FA 预览卡片：随开关实时联动 ───────────────────── */
+.fa-preview{overflow:visible!important;grid-column:span 2}
+.fp-stage{
+  position:relative;height:226px;
+  display:flex;align-items:center;justify-content:center;
+  background:#151515;border-radius:3px;margin:2px 0 0;
+}
+
+/* 名字牌 */
+.fp-tag{
+  position:absolute;left:50%;top:6px;transform:translateX(-50%);
+  min-width:112px;padding:3px 9px 5px;
+  background:#0d0d0d;border:1px solid #2c2c2c;border-radius:3px;
+  text-align:center;line-height:1.25;
+}
+.fp-tag b{display:block;font-size:10.5px;font-weight:600;color:#ededed}
+.fp-line{display:flex;justify-content:center;gap:8px;margin-top:1px}
+.fp-line em{font-style:normal;font-size:8.5px;color:#ffffff;font-variant-numeric:tabular-nums}
+.fp-line em.m{color:#8a8a8a}
+.fp-bar{display:block;height:2px;margin-top:3px;background:#2e2e2e;border-radius:1px;overflow:hidden}
+.fp-bar s{display:block;height:100%;background:#ffffff;text-decoration:none}
+.fp-badges{display:flex;justify-content:center;gap:4px;margin-top:3px}
+.fp-badges em{
+  font-style:normal;font-size:7.5px;letter-spacing:.06em;
+  padding:0 4px;border-radius:2px;
+  background:#1f1f1f;border:1px solid #2e2e2e;color:#c8c8c8;
+}
+
+/* ESP 框 + 模型 */
+.fp-box{
+  position:relative;width:78px;height:120px;margin-top:26px;
+  border:1.5px solid #ffffff;border-radius:2px;
+  box-shadow:0 0 0 1px #ffffff1f;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .12s,box-shadow .12s;
+}
+.fp-figure{position:relative;width:44px;height:74px;transition:transform .12s}
+.fp-figure i{position:absolute;display:block;border-radius:1px;transition:background .12s,box-shadow .12s}
+.fp-head{width:19px;height:17px;left:12.5px;top:0;background:#4a4a4a;box-shadow:inset 0 -3px 0 #3a3a3a}
+.fp-body{width:22px;height:28px;left:11px;top:19px;background:#333333}
+.fp-arm{width:7px;height:26px;top:19px;background:#3c3c3c}
+.fp-arm.l{left:2px}
+.fp-arm.r{right:2px}
+.fp-leg{width:9px;height:26px;top:48px;background:#2c2c2c}
+.fp-leg.l{left:12px}
+.fp-leg.r{right:12px}
+
+/* 骨骼线 */
+.fp-skel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fp-skel line,.fp-skel circle{
+  stroke:#ffffff;stroke-width:1.2;fill:none;opacity:.9;
+}
+.fp-skel circle{fill:#ffffff;stroke:none}
+
+/* 头部标记 */
+.fp-headmk{
+  position:absolute;left:50%;top:6px;transform:translateX(-50%);
+  width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid #ffffff;
+}
+
+/* 状态切换 */
+#fp-demo.fp-nobox .fp-box{border-color:transparent!important;box-shadow:none!important}
+#fp-demo.fp-noskel .fp-skel{display:none}
+#fp-demo.fp-nohead .fp-headmk{display:none}
+#fp-demo.fp-cham .fp-head,
+#fp-demo.fp-cham .fp-body,
+#fp-demo.fp-cham .fp-arm,
+#fp-demo.fp-cham .fp-leg{
+  background:#6f6f6f!important;
+  box-shadow:0 0 8px #ffffff66;
+}
+#fp-demo.fp-cham .fp-body{background:#808080!important}
+#fp-demo.fp-noname .fp-name{display:none}
+#fp-demo.fp-nowpn .fp-wpn{display:none}
+#fp-demo.fp-noarmor .fp-armor{display:none}
+#fp-demo.fp-nodist .fp-dist{display:none}
+#fp-demo.fp-nohp .fp-hp{display:none}
+#fp-demo.fp-nohp .fp-bar{display:none}
+#fp-demo.fp-crouch .fp-figure{transform:scaleY(.74) translateY(9px)}
+
+/* 图例 */
+.fp-legend{
+  display:flex;gap:14px;justify-content:center;
+  padding:7px 10px 8px;font-size:9px;color:#8a8a8a;
+}
+.fp-legend span{display:flex;align-items:center;gap:5px}
+.fp-legend span::before{content:"";width:4px;height:4px;border-radius:50%;background:#ffffff;flex:none}

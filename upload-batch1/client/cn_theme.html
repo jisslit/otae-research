@@ -1,0 +1,381 @@
+<style id="cn-theme">
+/* ── Carnation 风格界面 ───────────────────────────────────────
+   顶部横向主导航 / 左侧窄子分类列 / 4 列密集分组卡片 /
+   方形勾选框 / 细条滑块 / 底部图标栏 */
+
+#app{
+  --bg:#111111;--surface:#1a1a1a;--surface-2:#181818;--raise:#232323;
+  --line:#262626;--hair:#202020;--text:#ededed;--muted:#7a7a7a;
+  --faint:#4d4d4d;--faint-text:#6a6a6a;--accent:#ffffff;--accent-soft:#ffffff1f;
+  --ok:#e8e8e8;--warn:#b8b8b8;--bad:#ffffff;--r:5px;--pad:10px;--rail:126px;
+  background:#111111!important;
+  border:1px solid #2a2a2a!important;
+  border-radius:6px!important;
+  box-shadow:0 24px 60px #000000b3!important;
+}
+
+/* ── 顶部：logo + 横向主导航 + 用户区 ───────────────────── */
+#head{
+  height:42px!important;
+  padding:0 10px!important;
+  gap:14px!important;
+  background:#161616!important;
+  border-bottom:1px solid #242424!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+}
+#head .brand{gap:0!important}
+#head .brand svg{display:none!important}
+#head .brand b{
+  font-size:12.5px!important;font-weight:700!important;
+  letter-spacing:.18em!important;text-transform:uppercase;
+  color:#f2f2f2!important;
+}
+#head .brand span{display:none!important}
+
+/* 主导航（由脚本把原 #rail 按钮搬过来） */
+#topnav{
+  display:flex!important;align-items:center!important;gap:2px!important;
+  flex:1 1 auto!important;overflow:hidden!important;
+}
+#topnav button{
+  display:flex!important;align-items:center!important;gap:5px!important;
+  height:26px!important;padding:0 9px!important;border-radius:3px!important;
+  background:transparent!important;border:0!important;
+  color:#6a6a6a!important;font-size:9.5px!important;font-weight:600!important;
+  letter-spacing:.1em!important;text-transform:uppercase;
+  white-space:nowrap!important;
+}
+#topnav button svg{width:11px!important;height:11px!important;opacity:.85;flex:none}
+#topnav button:hover{background:#1d1d1d!important;color:#a8a8a8!important}
+#topnav button[aria-selected="true"]{
+  background:#1f1f1f!important;color:#f2f2f2!important;
+}
+#topnav button[aria-selected="true"] svg{color:#ffffff!important;opacity:1}
+#topnav button[aria-selected="true"]::before{display:none!important}
+
+/* 用户区 */
+#userbox{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  flex:0 0 auto!important;margin-left:auto!important;
+}
+#userbox .uname{
+  text-align:right;line-height:1.15;
+}
+#userbox .uname b{
+  display:block;font-size:10.5px;font-weight:600;color:#e4e4e4;letter-spacing:.02em;
+}
+#userbox .uname em{
+  display:block;font-style:normal;font-size:8.5px;color:#6a6a6a;letter-spacing:.06em;
+}
+#avatar{
+  width:20px;height:20px;border-radius:50%;
+  background:#242424;border:1px solid #333333;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:#b8b8b8;flex:none;
+  position:relative;
+}
+#avatar::after{
+  content:"";position:absolute;right:-1px;bottom:-1px;
+  width:5px;height:5px;border-radius:50%;background:#ffffff;
+  border:1px solid #161616;
+}
+/* 头部原有按钮缩小 */
+#head .btn{
+  height:19px!important;padding:0 7px!important;font-size:9.5px!important;
+  background:#1b1b1b!important;border:1px solid #2a2a2a!important;color:#8a8a8a!important;
+}
+#head .btn:hover{background:#242424!important;color:#e4e4e4!important}
+#head .btn.icon{width:19px!important;font-size:12px!important}
+#head #fa-search{
+  flex:0 1 130px!important;height:19px!important;margin-left:6px!important;
+  background:#131313!important;border:1px solid #262626!important;border-radius:3px!important;
+  font-size:9.5px!important;padding:0 7px!important;color:#d2d2d2!important;
+}
+#head #fa-search::placeholder{color:#4d4d4d!important}
+#head #fa-user,#head .pill{display:none!important}
+
+/* ── 主体：左侧子分类列 + 内容 ─────────────────────────── */
+.body{flex-direction:row!important;background:#111111!important;min-height:0}
+#subnav{
+  width:126px!important;flex:0 0 126px!important;
+  background:#151515!important;
+  border-right:1px solid #1f1f1f!important;
+  padding:6px 0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  display:flex;flex-direction:column;
+}
+#subnav button{
+  position:relative;
+  width:100%;height:21px;
+  padding:0 8px 0 11px;border:0;border-radius:0;
+  background:transparent;color:#6a6a6a;
+  font-size:9.5px;text-align:left;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  cursor:pointer;
+}
+#subnav button:hover{background:#1b1b1b;color:#a8a8a8}
+#subnav button.on{background:#1e1e1e;color:#ededed}
+#subnav button.on::before{
+  content:"";position:absolute;left:0;top:2px;bottom:2px;width:2px;
+  background:#ffffff;border-radius:0 1px 1px 0;
+}
+
+/* 原 #rail 隐藏（按钮已搬到顶部） */
+#rail{display:none!important}
+
+/* 内容区 */
+main#pages{
+  flex:1 1 auto!important;min-width:0!important;
+  padding:9px 9px 6px!important;
+  background:#111111!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  scrollbar-gutter:stable;
+}
+#pages .phead{display:none!important}
+
+/* ── 4 列密集卡片 ──────────────────────────────────────── */
+#pages .grid{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(196px,1fr))!important;
+  gap:11px!important;align-items:start;
+}
+#pages .card{
+  position:relative!important;
+  margin-top:5px!important;padding:0!important;
+  background:#1a1a1a!important;
+  border:1px solid #232323!important;
+  border-radius:3px!important;
+  box-shadow:none!important;overflow:visible!important;
+}
+#pages .card > h2{
+  position:absolute!important;top:-5px!important;left:8px!important;
+  margin:0!important;padding:0 4px!important;
+  background:#111111!important;
+  font-size:8.5px!important;font-weight:600!important;
+  letter-spacing:.06em!important;text-transform:none;
+  color:#8a8a8a!important;
+}
+#pages .card > .rows{padding:7px 8px 5px!important}
+#pages .card > p{
+  margin:0!important;padding:0 8px 6px!important;
+  color:#5f5f5f!important;font-size:8.5px!important;line-height:1.45!important;
+}
+
+/* ── 行：名称 + 右侧控件 ───────────────────────────────── */
+#pages .row{
+  min-height:23px!important;
+  gap:6px!important;
+  padding:0 1px!important;
+  border-top:0!important;
+  cursor:pointer;
+}
+#pages .rows > .row:first-child{border-top:0!important}
+#pages .row > span{
+  font-size:10px!important;color:#cfcfcf!important;
+  flex:1 1 auto!important;min-width:0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;
+}
+#pages .row small{display:none!important}
+#pages .row:hover > span{color:#ffffff!important}
+
+/* 方形勾选框（Carnation 风格） */
+#pages i.sw{
+  position:relative!important;
+  width:10.5px!important;height:10.5px!important;
+  border-radius:2px!important;
+  background:transparent!important;
+  border:1px solid #3a3a3a!important;
+  flex:none!important;margin-left:2px;
+}
+#pages i.sw::after{
+  content:""!important;
+  position:absolute!important;left:2px!important;top:1px!important;
+  width:5px!important;height:2.5px!important;
+  border-left:1.4px solid #111111!important;
+  border-bottom:1.4px solid #111111!important;
+  transform:rotate(-45deg)!important;
+  background:none!important;
+  opacity:0!important;
+}
+#pages input[type=checkbox]:checked + i.sw{
+  background:#ffffff!important;border-color:#ffffff!important;
+}
+#pages input[type=checkbox]:checked + i.sw::after{opacity:1!important}
+
+/* 行右侧装饰图标（脚本生成） */
+#pages .rowctl{
+  display:flex!important;align-items:center!important;gap:5px!important;
+  color:#3f3f3f!important;flex:none!important;
+}
+#pages .rowctl svg{width:9px!important;height:9px!important;display:block}
+#pages .row:hover .rowctl{color:#6a6a6a!important}
+
+/* ── 滑块行 ─────────────────────────────────────────────── */
+#pages .srow{border-top:0!important;min-height:23px!important}
+#pages .srow .top{
+  font-size:10px!important;color:#cfcfcf!important;
+}
+#pages input[type=range]{
+  accent-color:#ffffff!important;
+  height:2px!important;
+}
+#pages .srow output,#pages .srow .val{
+  min-width:34px!important;text-align:center;
+  background:#131313!important;border:1px solid #2a2a2a!important;border-radius:2px!important;
+  font-size:9px!important;color:#d2d2d2!important;
+  padding:1px 4px!important;
+}
+#pages .chip{
+  height:15px!important;padding:0 5px!important;border-radius:2px!important;
+  background:#131313!important;border:1px solid #2a2a2a!important;
+  color:#9a9a9a!important;font-size:8.5px!important;
+}
+#pages .chip:has(input:checked){border-color:#ffffff66!important;color:#ededed!important;background:#1f1f1f!important}
+#pages input[type=text],#pages input[type=number],#pages select{
+  height:17px!important;padding:0 5px!important;
+  background:#131313!important;border:1px solid #2a2a2a!important;border-radius:2px!important;
+  color:#d2d2d2!important;font-size:9px!important;
+}
+#pages .swatch{min-height:23px!important;border-top:0!important}
+#pages .swatch .meta b{font-size:10px!important;color:#cfcfcf!important}
+#pages .swatch .hex{font-size:8.5px!important;color:#5f5f5f!important}
+#pages .legend{font-size:8.5px!important;color:#5f5f5f!important}
+
+/* ── 底部图标栏 ─────────────────────────────────────────── */
+footer{
+  height:24px!important;padding:0 8px!important;
+  background:#161616!important;border-top:1px solid #242424!important;
+  font-size:8.5px!important;color:#4d4d4d!important;
+  display:flex!important;align-items:center!important;gap:8px!important;
+}
+footer .dot{width:4px;height:4px;background:#3a3a3a}
+footer .dot[data-live="1"]{background:#ffffff}
+footer .keys b{color:#8a8a8a;font-weight:600}
+footer #preview{color:#4d4d4d}
+
+/* 滚动条 */
+main#pages::-webkit-scrollbar,#subnav::-webkit-scrollbar{width:5px}
+main#pages::-webkit-scrollbar-thumb,#subnav::-webkit-scrollbar-thumb{background:#2a2a2a;border:0;border-radius:3px}
+main#pages::-webkit-scrollbar-track,#subnav::-webkit-scrollbar-track{background:transparent}
+</style>
+
+<script>
+/* ── Carnation 布局改造 ─────────────────────────────────── */
+(function () {
+  function buildHeaderExtras() {
+    var head = document.getElementById("head");
+    if (!head || document.getElementById("userbox")) return;
+
+    /* 把原来的 tab 按钮搬进顶部导航 */
+    var topnav = document.createElement("nav");
+    topnav.id = "topnav";
+    var rail = document.getElementById("rail");
+    if (rail) {
+      var btns = rail.querySelectorAll("[data-tab]");
+      for (var i = 0; i < btns.length; i++) topnav.appendChild(btns[i]);
+    }
+    head.insertBefore(topnav, head.querySelector(".spacer") || null);
+
+    /* 用户区 */
+    var box = document.createElement("div");
+    box.id = "userbox";
+    box.innerHTML = '<div class="uname"><b>Player</b><em>online</em></div><div id="avatar">U</div>';
+    head.appendChild(box);
+  }
+
+  function buildSubnav() {
+    var body = document.querySelector(".body");
+    if (!body || document.getElementById("subnav")) return;
+    var nav = document.createElement("nav");
+    nav.id = "subnav";
+    body.insertBefore(nav, document.getElementById("pages"));
+  }
+
+  function refreshSubnav() {
+    var nav = document.getElementById("subnav");
+    var page = document.querySelector('#pages section[role="tabpanel"]:not([hidden])');
+    if (!nav || !page) return;
+    nav.innerHTML = "";
+    var cards = page.querySelectorAll(".card");
+    for (var i = 0; i < cards.length; i++) {
+      var h = cards[i].querySelector("h2");
+      if (!h) continue;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = h.textContent.trim();
+      (function (card, btn) {
+        btn.addEventListener("click", function () {
+          card.scrollIntoView({ block: "start", behavior: "smooth" });
+          var all = nav.querySelectorAll("button");
+          for (var k = 0; k < all.length; k++) all[k].classList.remove("on");
+          btn.classList.add("on");
+        });
+      })(cards[i], b);
+      nav.appendChild(b);
+    }
+    var first = nav.querySelector("button");
+    if (first) first.classList.add("on");
+  }
+
+  /* 给每个 row 加眼睛/复制图标（纯装饰，和参考图一致） */
+  var ICON_EYE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.6 8s2.4-3.6 6.4-3.6S14.4 8 14.4 8s-2.4 3.6-6.4 3.6S1.6 8 1.6 8Z"/><circle cx="8" cy="8" r="1.7"/></svg>';
+  var ICON_COPY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5.5" y="5.5" width="7" height="7" rx="1.2"/><path d="M10.5 5.5V4.2c0-.6-.5-1.1-1.1-1.1H4.2c-.6 0-1.1.5-1.1 1.1v5.2c0 .6.5 1.1 1.1 1.1h1.3"/></svg>';
+
+  function decorateRows() {
+    var rows = document.querySelectorAll("#pages .row");
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].querySelector(".rowctl")) continue;
+      var sp = document.createElement("span");
+      sp.className = "rowctl";
+      sp.innerHTML = ICON_EYE + ICON_COPY;
+      rows[i].insertBefore(sp, rows[i].querySelector("i.sw") || null);
+    }
+  }
+
+  function init() {
+    buildHeaderExtras();
+    buildSubnav();
+    refreshSubnav();
+    decorateRows();
+
+    /* 切页时重建子分类 */
+    var tabs = document.querySelectorAll("#topnav [data-tab]");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function () {
+        setTimeout(function () { refreshSubnav(); decorateRows(); }, 30);
+      });
+    }
+    setInterval(function () { decorateRows(); }, 1200);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+/* 搜索过滤 */
+(function () {
+  function bind() {
+    var box = document.getElementById("fa-search");
+    if (!box) return;
+    box.addEventListener("input", function () {
+      var q = box.value.trim().toLowerCase();
+      var page = document.querySelector('#pages section[role="tabpanel"]:not([hidden])');
+      if (!page) return;
+      var cards = page.querySelectorAll(".card");
+      for (var i = 0; i < cards.length; i++) {
+        var rows = cards[i].querySelectorAll(".row, .srow, .swatch");
+        var any = 0;
+        for (var j = 0; j < rows.length; j++) {
+          var hit = !q || rows[j].textContent.toLowerCase().indexOf(q) >= 0;
+          rows[j].style.display = hit ? "" : "none";
+          if (hit) any++;
+        }
+        cards[i].style.display = (any || !q) ? "" : "none";
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
+</script>

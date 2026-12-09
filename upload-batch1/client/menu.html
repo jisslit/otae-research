@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Otaelove</title>
+<style>
+/* Tokens. */
+:root{
+  color-scheme:dark;
+  --bg:#0a0a0a;
+  --surface:#121212;
+  --surface-2:#181818;
+  --raise:#202020;
+  --line:#2a2a2a;
+  --hair:#1c1c1c;
+  --text:#f5f5f5;
+  --muted:#a0a0a0;
+  --faint:#6e6e6e;
+  --faint-text:#8a8a8a;
+  --accent:#ffffff;
+  --accent-soft:#ffffff1f;
+  --ok:#e8e8e8;
+  --warn:#b8b8b8;
+  --bad:#ffffff;
+  --r:10px;
+  --pad:16px;
+  --rail:182px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:transparent;color:var(--text);
+  font:13px/1.4 'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button,input,select,output{font:inherit;color:inherit}
+::selection{background:var(--accent-soft)}
+
+/* Shell. */
+#app{
+  position:fixed;inset:0;display:flex;flex-direction:column;
+  background:var(--bg);
+  border:1px solid #2e2e2e;border-radius:14px;overflow:hidden;
+  box-shadow:0 24px 70px #0008;
+}
+
+/* header */
+header{
+  display:flex;align-items:center;gap:14px;
+  height:48px;padding:0 10px 0 14px;flex:none;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#1a1a1a,#121212);
+  touch-action:none;user-select:none;cursor:grab;
+}
+header.dragging{cursor:grabbing}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand svg{width:19px;height:19px;color:var(--accent);flex:none}
+.brand b{font-size:14px;font-weight:650;letter-spacing:.01em}
+.brand span{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint-text)}
+.spacer{flex:1}
+
+.pill{
+  display:inline-flex;align-items:center;gap:7px;height:24px;
+  padding:0 10px 0 8px;border:1px solid var(--line);border-radius:999px;
+  background:#101010;color:var(--muted);font-size:11.5px;white-space:nowrap;
+}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--faint-text);flex:none;transition:background .2s}
+.pill[data-live="1"]{color:var(--text);border-color:#404040}
+.pill[data-live="1"] i{background:var(--ok);box-shadow:0 0 0 3px #a7a7a722}
+.pill em{font-style:normal;font-variant-numeric:tabular-nums}
+
+.hact{display:flex;align-items:center;gap:6px}
+.btn{
+  height:27px;padding:0 11px;border:1px solid var(--line);border-radius:7px;
+  background:var(--surface-2);color:var(--text);cursor:pointer;
+  font-size:12px;transition:border-color .12s,background .12s,color .12s;
+}
+.btn:hover{border-color:#494949;background:var(--raise)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:27px;padding:0;font-size:15px;line-height:1;color:var(--muted)}
+.btn.icon:hover{color:var(--text)}
+.btn.ghost{background:transparent}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0c0c0c;font-weight:600}
+.btn.primary:hover{background:#a4a4a4}
+.btn:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* body: rail + pages */
+.body{display:flex;flex:1;min-height:0}
+nav{
+  width:var(--rail);flex:none;display:flex;flex-direction:column;gap:2px;
+  padding:10px 8px;border-right:1px solid var(--line);background:#101010;
+}
+nav button{
+  position:relative;display:flex;align-items:center;gap:10px;
+  height:36px;padding:0 10px;border:0;border-radius:8px;
+  background:transparent;color:var(--muted);cursor:pointer;
+  font-size:12.5px;text-align:left;transition:background .12s,color .12s;
+}
+nav button svg{width:16px;height:16px;flex:none;opacity:.85}
+nav button:hover{background:#191919;color:var(--text)}
+nav button[aria-selected="true"]{background:#1c1c1c;color:var(--text)}
+nav button[aria-selected="true"] svg{color:var(--accent);opacity:1}
+nav button[aria-selected="true"]::before{
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;
+  border-radius:2px;background:var(--accent);
+}
+nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:16px 20px 18px;scrollbar-gutter:stable}
+main > section{scroll-margin-top:16px}
+main::-webkit-scrollbar{width:10px}
+main::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:6px;border:3px solid var(--bg)}
+main::-webkit-scrollbar-thumb:hover{background:#393939}
+main::-webkit-scrollbar-track{background:transparent}
+
+/* page header */
+.phead{padding:0 2px 12px}
+.phead h1{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}
+.phead p{margin:4px 0 0;color:var(--muted);font-size:12px;max-width:62ch}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:start}
+.grid.one{grid-template-columns:minmax(0,1fr)}
+.card{
+  border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(180deg,#191919,#131313);
+  padding:2px 0 4px;
+}
+.card > h2{
+  margin:0;padding:10px 14px 7px;
+  font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--faint-text);
+}
+.card > .rows{padding:0 14px 8px}
+.card > p{margin:0;padding:2px 14px 10px;color:var(--muted);font-size:11.5px;line-height:1.5}
+.card.warn{border-color:#333333;background:linear-gradient(180deg,#171717,#111111)}
+.card.warn > h2{color:#a0a0a0}
+
+/* rows */
+.row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  min-height:32px;cursor:pointer;border-top:1px solid var(--hair);
+}
+.rows > .row:first-child{border-top:0}
+.row > span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.row small{color:var(--faint-text);font-size:10.5px;line-height:1.35}
+.row:hover > span{color:#fff}
+
+/* switch */
+.row input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+i.sw{
+  position:relative;flex:none;width:36px;height:20px;border-radius:999px;
+  background:#2c2c2c;border:1px solid #373737;
+  transition:background .16s,border-color .16s;
+}
+i.sw::after{
+  content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#a4a4a4;transition:transform .16s,background .16s;
+}
+input[type=checkbox]:checked + i.sw{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked + i.sw::after{transform:translateX(16px);background:#0c0c0c}
+input[type=checkbox]:focus-visible + i.sw{outline:2px solid var(--accent-soft);outline-offset:2px;box-shadow:0 0 0 3px #ffffff33}
+/* radio 复用开关样式（打击音效列表用） */
+.row input[type=radio]{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+input[type=radio]:checked + i.sw{background:var(--accent);border-color:var(--accent)}
+input[type=radio]:checked + i.sw::after{transform:translateX(16px);background:#0c0c0c}
+input[type=radio]:focus-visible + i.sw{outline:2px solid var(--accent-soft);outline-offset:2px;box-shadow:0 0 0 3px #ffffff33}
+
+/* slider row */
+.srow{display:block;padding:7px 0 9px;border-top:1px solid var(--hair);cursor:default}
+.rows > .srow:first-child{border-top:0}
+.srow .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+.srow .top > span{color:var(--text);font-size:12.5px}
+.srow output{
+  flex:none;min-width:64px;text-align:right;padding:2px 7px;
+  border:1px solid var(--line);border-radius:6px;background:#0f0f0f;
+  font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--accent)
+}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent) 0,var(--accent) var(--pct,0%),#2e2e2e var(--pct,0%),#2e2e2e 100%);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;
+  background:#fff;border:0;box-shadow:0 1px 4px #0009;
+  transition:transform .1s;
+}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #ffffff44}
+
+/* chips (loot tiers) */
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 14px 12px}
+.chip{
+  position:relative;display:inline-flex;align-items:center;gap:6px;
+  height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;
+  background:#101010;color:var(--muted);font-size:11.5px;cursor:pointer;
+  transition:all .12s;
+}
+.chip input{position:absolute;opacity:0;width:0;height:0}
+.chip::before{
+  content:"";width:6px;height:6px;border-radius:50%;background:#3b3b3b;transition:background .12s;
+}
+.chip:hover{border-color:#454545;color:var(--text)}
+.chip:has(input:checked){border-color:#4a4a4a;background:#1b1b1b;color:var(--text)}
+.chip:has(input:checked)::before{background:var(--accent)}
+.chip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+
+/* actions */
+.act{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;border-top:1px solid var(--hair)}
+.rows > .act:first-child{border-top:0}
+.act > span{display:flex;flex-direction:column;gap:2px}
+.act small{color:var(--faint-text);font-size:10.5px}
+.inline{display:flex;align-items:center;gap:8px;flex:none}
+kbd{
+  display:inline-block;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;
+  border-radius:4px;background:#101010;color:var(--muted);font:10.5px/1.5 ui-monospace,'Cascadia Mono',monospace;
+}
+.status{
+  display:flex;align-items:baseline;gap:8px;padding:10px 0 2px;border-top:1px solid var(--hair);
+  color:var(--muted);font-size:11.5px;
+}
+.status output{color:var(--text)}
+.status output[data-bad="1"]{color:var(--warn)}
+
+/* key bind */
+.bind{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:40px;border-top:1px solid var(--hair);
+}
+.bind button{
+  min-width:104px;height:28px;padding:0 12px;border:1px solid var(--line);border-radius:7px;
+  background:#101010;color:var(--text);cursor:pointer;font-size:11.5px;
+}
+.bind button:hover{border-color:var(--accent);color:var(--accent)}
+.bind button.arm{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+/* select */
+select{
+  height:28px;padding:0 8px;border:1px solid var(--line);border-radius:7px;
+  background:#101010;color:var(--text);cursor:pointer;font-size:12px;max-width:170px;
+}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* color swatch */
+.swatch{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;border-top:1px solid var(--hair)}
+.rows > .swatch:first-child{border-top:0}
+.swatch .meta{display:flex;flex-direction:column;gap:1px}
+.swatch .hex{font:10.5px ui-monospace,'Cascadia Mono',monospace;color:var(--faint-text)}
+input[type=color]{
+  width:38px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;
+  background:#101010;cursor:pointer;
+}
+input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:4px}
+
+/* legend */
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;padding:2px 14px 12px}
+.legend span{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11.5px}
+.legend i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px #ffffff0a}
+
+/* details */
+details{border-top:1px solid var(--hair);padding:9px 0 2px}
+details summary{
+  cursor:pointer;color:var(--muted);font-size:11.5px;list-style:none;
+  display:flex;align-items:center;gap:6px;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"?";display:grid;place-items:center;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);font-size:9px;color:var(--faint-text)}
+details[open] summary{color:var(--text)}
+details p{margin:8px 0 4px;color:var(--muted);font-size:11.5px;line-height:1.55}
+
+/* number input */
+input[type=number]{
+  width:74px;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:7px;
+  background:#101010;color:var(--text);font-variant-numeric:tabular-nums;
+}
+input[type=number]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* footer */
+footer{
+  display:flex;align-items:center;gap:10px;flex:none;height:27px;
+  padding:0 14px;border-top:1px solid var(--line);background:#0d0d0d;
+  color:var(--faint-text);font-size:10.5px;
+}
+footer .dot{background:#3a3a3a;flex:none}
+footer .dot[data-live="1"]{background:var(--ok)}
+footer .keys{margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+footer .keys b{font-weight:500;color:var(--muted)}
+#preview{display:none;padding:1px 7px;border:1px solid #333333;border-radius:999px;color:var(--warn);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+body[data-preview="1"] #preview{display:inline-block}
+
+/* toast */
+#toast{
+  position:absolute;right:16px;bottom:38px;transform:translateY(8px);
+  max-width:70%;padding:7px 13px;border:1px solid #2c2c2c;border-radius:8px;
+  background:#181818;color:var(--text);font-size:12px;box-shadow:0 8px 28px #0009;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+}
+#toast.up{opacity:1;transform:translateY(0)}
+
+/* narrow: rail becomes a top strip (150% DPI makes 976px behave like ~650px) */
+@media (max-width:780px){
+  .body{flex-direction:column}
+  nav{
+    width:auto;flex-direction:row;gap:4px;overflow-x:auto;padding:7px 8px;
+    border-right:0;border-bottom:1px solid var(--line);
+  }
+  nav button{height:30px;padding:0 10px;flex:none;font-size:12px}
+  nav button[aria-selected="true"]::before{left:8px;right:8px;top:auto;bottom:0;width:auto;height:2px}
+  nav::-webkit-scrollbar{height:0}
+}
+@media (max-width:660px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  main{padding:14px}
+  .brand span{display:none}
+}
+@media (max-width:780px){
+  footer .keys span:nth-child(n+3){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+/* Harbour: a horizontal workspace with a stable, scrollable detail pane. */
+:root{--bg:#101010;--surface:#222222;--surface-2:#2b2b2b;--raise:#393939;--line:#434343;--hair:#353535;--text:#ffffff;--muted:#c8c8c8;--faint-text:#a8a8a8;--accent:#ffffff;--accent-soft:#ffffff22;--r:14px}
+#head{height:52px;background:#141414;padding-inline:16px}
+.brand svg{width:28px;height:28px;background:#1c1c1c;padding:4px;border-radius:8px}
+.body{flex-direction:column}
+#rail{width:auto;flex-direction:row;overflow-x:auto;padding:6px 12px;gap:4px;border:0;border-bottom:1px solid var(--line);background:#1c1c1c}
+#rail button{flex:0 0 auto;height:34px;padding-inline:12px}
+#rail button[aria-selected="true"]{background:#393939;color:#e0e0e0}
+#rail button[aria-selected="true"]::before{display:none}
+main{background:linear-gradient(155deg,#272727,var(--bg) 55%);min-height:0}
+.phead{padding:4px 2px 16px}
+.phead h1{font-size:23px;letter-spacing:-.035em}
+.card{background:var(--surface);overflow:hidden}
+.card>h2{background:#2a2a2a;padding:10px 14px;margin-bottom:4px;color:#dddddd}
+#save{background:#d4d4d4;color:#222222;border-color:transparent;font-weight:650}
+@media(prefers-reduced-motion:no-preference){main>section:not([hidden]){animation:arrive .14s ease-out}@keyframes arrive{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header id="head">
+    <div class="brand">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M10 2.5 16.5 6v8L10 17.5 3.5 14V6L10 2.5Z" stroke-linejoin="round"/>
+        <path d="M10 7.2 12.8 8.8v3.2L10 13.6 7.2 12V8.8L10 7.2Z" stroke-linejoin="round" opacity=".55"/>
+      </svg>
+      <div><b>Otaelove</b><span></span></div>
+    </div>
+    <div class="spacer"></div>
+    <input id="fa-search" type="text" placeholder="Search" aria-label="Search settings">
+    <span class="pill" id="pill" data-live="0" role="status"><i aria-hidden="true"></i><em>No game</em></span>
+    <div class="hact">
+      <button class="btn" id="lang-zh" type="button" title="中文" onclick="window.__otaSetLang&&window.__otaSetLang('zh')">中</button>
+      <button class="btn" id="lang-en" type="button" title="English" onclick="window.__otaSetLang&&window.__otaSetLang('en')">EN</button>
+      <button class="btn" id="save" type="button">Save</button>
+      <button class="btn" id="load" type="button">Load</button>
+      <button class="btn icon" id="close" type="button" aria-label="Close menu" title="Close (Esc)">&times;</button>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav id="rail" role="tablist" aria-label="Menu sections">
+      <button type="button" role="tab" data-tab="players" aria-selected="true" aria-controls="players" tabindex="0">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="5.2" r="2.2"/><path d="M2.3 13.2c0-2 1.7-3.4 3.7-3.4s3.7 1.4 3.7 3.4"/><circle cx="11.6" cy="5.9" r="1.7"/><path d="M10.2 9.9c1.8 0 3.2 1.2 3.2 3.1"/></svg>
+        Players
+      </button>
+      <button type="button" role="tab" data-tab="labels" aria-selected="false" aria-controls="labels" tabindex="-1">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 8.6V4.2c0-.9.7-1.6 1.6-1.6h4.4L13.4 7.4 8.2 12.6 2.6 8.6Z"/><circle cx="5.6" cy="5.6" r=".9"/></svg>
+        Labels
+      </button>
+      <button type="button" role="tab" data-tab="loot" aria-selected="false" aria-controls="loot" tabindex="-1">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 6.4 8 3l5.2 3.4v5.2L8 15 2.8 11.6V6.4Z"/><path d="M2.8 6.4 8 9.8l5.2-3.4M8 9.8V15" opacity=".55"/></svg>
+        Loot
+      </button>
+      <button type="button" role="tab" data-tab="aim" aria-selected="false" aria-controls="aim" tabindex="-1">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="4.4"/><path d="M8 1.4v2.6M8 12v2.6M1.4 8h2.6M12 8h2.6"/></svg>
+        Aim
+      </button>
+      <button type="button" role="tab" data-tab="radar" aria-selected="false" aria-controls="radar" tabindex="-1">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 8l3.4-3.4"/><circle cx="8" cy="8" r="2.2" opacity=".55"/></svg>
+        Radar
+      </button>
+      <button type="button" role="tab" data-tab="colors" aria-selected="false" aria-controls="colors" tabindex="-1">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2c2.6 3.1 4.1 4.8 4.1 6.7a4.1 4.1 0 0 1-8.2 0c0-1.9 1.5-3.6 4.1-6.7Z"/></svg>
+        Colors
+      </button>
+<button type="button" role="tab" data-tab="misc" aria-selected="false" aria-controls="misc" tabindex="-1">
+<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.4v2M8 11.6v2M2.4 8h2M11.6 8h2M4 4l1.4 1.4M10.6 10.6L12 12M12 4l-1.4 1.4M5.4 10.6L4 12"/></svg>
+Misc
+</button>
+    </nav>
+
+    <main id="pages">
+
+      <!-- Players. -->
+      <section id="players" role="tabpanel" aria-label="Players">
+        <div class="phead">
+          <h1>Players</h1>
+          <p>What the overlay draws around other characters, and how it decides who counts as friendly.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h2>Visibility</h2>
+            <div class="rows">
+              <label class="row"><span>Enable overlay<small>Master switch for every ESP layer</small></span><input type="checkbox" data-key="enabled" checked><i class="sw"></i></label>
+              <label class="row"><span>Show own character</span><input type="checkbox" data-key="show_self"><i class="sw"></i></label>
+              <label class="row"><span>Clan members<small>Drawn in the clan colour</small></span><input type="checkbox" data-key="show_clan" checked><i class="sw"></i></label>
+              <label class="row"><span>Police coworkers</span><input type="checkbox" data-key="show_police" checked><i class="sw"></i></label>
+            </div>
+            <p>Civilian grey, citizen green, cop blue, robber red.</p>
+          </article>
+
+          <article class="card">
+            <h2>Rendering</h2>
+            <div class="rows">
+              <label class="row"><span>Boxes</span><input type="checkbox" data-key="show_box" checked><i class="sw"></i></label>
+              <label class="row"><span>Skeleton</span><input type="checkbox" data-key="show_skeleton" checked><i class="sw"></i></label>
+              <label class="row"><span>Head marker</span><input type="checkbox" data-key="show_head" checked><i class="sw"></i></label>
+              <label class="row"><span>Chams<small>Highlights the body through geometry</small></span><input type="checkbox" data-key="cham_on"><i class="sw"></i></label>
+              <label class="row"><span>Use custom highlight color<small>Off: colour by role (police blue, robber red). On: use the Chams highlight colour from the Colors page.</small></span><input type="checkbox" data-key="cham_custom"><i class="sw"></i></label>
+              <label class="row"><span>Hit sound<small>Plays a short tone when a target is hit or downed.</small></span><input type="checkbox" data-key="hit_sound" checked><i class="sw"></i></label>
+            </div>
+          </article>
+
+
+
+          <article class="card">
+            <h2>Vehicles</h2>
+            <div class="rows">
+              <label class="row"><span>Vehicle chams</span><input type="checkbox" data-key="vehicle_chams"><i class="sw"></i></label>
+              <label class="row"><span>Vehicle markers</span><input type="checkbox" data-key="show_vehicle_markers"><i class="sw"></i></label>
+              <label class="row"><span>Vehicle occupants<small>Only when seat data is readable</small></span><input type="checkbox" data-key="show_vehicle_occupants"><i class="sw"></i></label>
+            </div>
+            <p>Seated characters use the vehicle transform; skeletons are suppressed in a car.</p>
+          </article>
+
+          <article class="card">
+            <h2>Ranges</h2>
+            <div class="rows">
+              <label class="srow"><span class="top"><span>ESP range (available game data only)</span><output></output></span><input type="range" min="0" max="10000" step="100" value="10000" data-key="max_distance" data-scale="100" data-unit=" m"></label>
+              <label class="srow"><span class="top"><span>Skeleton range</span><output></output></span><input type="range" min="0" max="10000" step="100" value="10000" data-key="skel_distance" data-scale="100" data-unit=" m"></label>
+              <label class="srow"><span class="top"><span>Line width</span><output></output></span><input type="range" min="1" max="4" step="1" value="1" data-key="line_w" data-unit=" px"></label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Labels. -->
+      <section id="labels" role="tabpanel" aria-label="Labels" hidden>
+        <div class="phead">
+          <h1>Labels</h1>
+          <p>Text attached to each marker. Every line costs vertical space, so enable only what you read mid-fight.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h2>Text lines</h2>
+            <div class="rows">
+              <label class="row"><span>Names<small>Not replicated for remote players in this build</small></span><input type="checkbox" data-key="show_name" checked><i class="sw"></i></label>
+              <label class="row"><span>Held weapon</span><input type="checkbox" data-key="show_weapon" checked><i class="sw"></i></label>
+              <label class="row"><span>Distance</span><input type="checkbox" data-key="show_distance" checked><i class="sw"></i></label>
+            </div>
+          </article>
+          <article class="card fa-preview">
+            <h2>Preview</h2>
+            <div class="fp-stage" id="fp-demo">
+              <div class="fp-tag">
+                <b class="fp-name">Player664</b>
+                <span class="fp-line"><em class="fp-hp">20.0 HP</em><em class="fp-dist m">0.0 m</em></span>
+                <i class="fp-bar"><s></s></i>
+                <span class="fp-badges"><em class="fp-armor">ARMOR</em><em class="fp-wpn">DP9</em></span>
+              </div>
+              <div class="fp-box">
+                <svg class="fp-skel" viewBox="0 0 78 120" preserveAspectRatio="none">
+                  <circle cx="39" cy="24" r="7"/>
+                  <line x1="39" y1="32" x2="39" y2="62"/>
+                  <line x1="39" y1="40" x2="24" y2="54"/>
+                  <line x1="39" y1="40" x2="54" y2="54"/>
+                  <line x1="39" y1="62" x2="30" y2="94"/>
+                  <line x1="39" y1="62" x2="48" y2="94"/>
+                </svg>
+                <div class="fp-figure">
+                  <i class="fp-head"></i>
+                  <i class="fp-arm l"></i><i class="fp-arm r"></i>
+                  <i class="fp-body"></i>
+                  <i class="fp-leg l"></i><i class="fp-leg r"></i>
+                </div>
+                <i class="fp-headmk"></i>
+              </div>
+            </div>
+            <div class="fp-legend"><span>ESP</span><span>Shader</span><span>Nametags</span></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Loot. -->
+      <section id="loot" role="tabpanel" aria-label="Loot" hidden>
+        <div class="phead">
+          <h1>Loot</h1>
+          <p>World items, containers and nodes, filtered by rarity. Rarity filters apply to loose items and loot nodes alike.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h2>Sources</h2>
+            <div class="rows">
+              <label class="row"><span>Loose items</span><input type="checkbox" data-key="show_loot"><i class="sw"></i></label>
+              <label class="row"><span>Loot nodes</span><input type="checkbox" data-key="show_loot_nodes"><i class="sw"></i></label>
+              <label class="row"><span>Containers</span><input type="checkbox" data-key="show_containers"><i class="sw"></i></label>
+              <label class="row"><span>Doors</span><input type="checkbox" data-key="show_doors"><i class="sw"></i></label>
+              <label class="row"><span>Dropped loot</span><input type="checkbox" data-key="show_dropped_loot"><i class="sw"></i></label>
+              <label class="row"><span>Vehicle loot</span><input type="checkbox" data-key="show_vehicle_loot"><i class="sw"></i></label>
+            </div>
+          </article>
+          <article class="card">
+            <h2>Rarity filter</h2>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" data-key="loot_tier_none" checked>No rarity</label>
+              <label class="chip"><input type="checkbox" data-key="loot_tier_common" checked>Common</label>
+              <label class="chip"><input type="checkbox" data-key="loot_tier_uncommon" checked>Uncommon</label>
+              <label class="chip"><input type="checkbox" data-key="loot_tier_rare" checked>Rare</label>
+              <label class="chip"><input type="checkbox" data-key="loot_tier_epic" checked>Epic</label>
+              <label class="chip"><input type="checkbox" data-key="loot_tier_legendary" checked>Legendary</label>
+              <label class="chip"><input type="checkbox" data-key="loot_tier_exotic" checked>Exotic</label>
+            </div>
+            <p>Unchecking a tier hides it everywhere it is drawn, including dropped and vehicle loot.</p>
+          </article>
+          <article class="card">
+            <h2>Fast loot reveal</h2>
+            <div class="rows">
+              <label class="row"><span>Instant Inventory Reveal<small>Independent of No Recoil. Shortens local scan, shine and icon phases; it cannot make server item data arrive sooner. Session only.</small></span><input type="checkbox" data-key="instant_inventory_reveal"><i class="sw"></i></label>
+              <p id="reveal-status" data-noi18n role="status">Inventory reveal patch: Off</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Aim. -->
+      <section id="aim" role="tabpanel" aria-label="Aim" hidden>
+        <div class="phead">
+          <h1>Aim</h1>
+          <p>Moves the mouse toward a joint inside the FOV circle. It uses the same camera as the ESP, so it costs no extra reads.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h2>Targeting</h2>
+            <div class="rows">
+              <label class="row"><span>Aim assist<small>Hold the bound key to engage</small></span><input type="checkbox" data-key="aa_on"><i class="sw"></i></label>
+              <label class="row"><span>Draw FOV circle</span><input type="checkbox" data-key="aa_show_fov" checked><i class="sw"></i></label>
+              <label class="row"><span>Visible only<small>Skip targets behind collision geometry</small></span><input type="checkbox" data-key="aa_los_on"><i class="sw"></i></label>
+              <label class="row"><span>Closest target first</span><input type="checkbox" data-key="aa_closest_first"><i class="sw"></i></label>
+              <label class="row"><span>Target clan members</span><input type="checkbox" data-key="aa_target_clan"><i class="sw"></i></label>
+              <label class="row"><span>Target police coworkers</span><input type="checkbox" data-key="aa_target_police"><i class="sw"></i></label>
+              <label class="row"><span>Ignore knocked players<small>Aim Assist and Silent Aim skip players with a validated future knockout end time. Does not hide ESP.</small></span><input type="checkbox" data-key="aa_ignore_knocked" checked><i class="sw"></i></label>
+              <label class="row"><span>Ignore civilians<small>Skip Citizen and Civilian (including hubber) in Aim Assist and Silent Aim.</small></span><input type="checkbox" data-key="aa_ignore_civilian"><i class="sw"></i></label>
+            </div>
+            <div class="status"><span>Collision data</span><output id="los" data-noi18n>Off</output></div>
+          </article>
+
+          <article class="card">
+            <h2>Control</h2>
+            <div class="rows">
+              <div class="row" style="cursor:default">
+                <span>Target group<small>Nearest joint inside the group</small></span>
+                <select data-key="aa_bone">
+                  <option value="0">Head</option>
+                  <option value="1">Neck &amp; shoulders</option>
+                  <option value="2">Chest &amp; spine</option>
+                  <option value="3">Pelvis &amp; hips</option>
+                  <option value="4">Closest body joint</option>
+                  <option value="5">Arms</option>
+                  <option value="6">Legs</option>
+                  <option value="7">Face</option>
+                  <option value="8">Hands &amp; fingers</option>
+                  <option value="9">Feet &amp; toes</option>
+                </select>
+              </div>
+              <div class="bind">
+                <span>Hold key</span>
+                <button id="bind" type="button">Alt</button>
+              </div>
+              <label class="srow"><span class="top"><span>FOV radius</span><output></output></span><input type="range" min="30" max="600" step="5" value="150" data-key="aa_fov_px" data-unit=" px"></label>
+              <label class="srow"><span class="top"><span>Smoothing (0 = direct, 10 = gradual)</span><output></output></span><input type="range" min="0" max="10" step="1" value="0" data-key="aa_smooth"></label>
+              <label class="srow"><span class="top"><span>Mouse calibration</span><output></output></span><input type="range" min="10" max="2000" step="1" value="100" data-key="aa_aim_cal"></label>
+              <label class="srow"><span class="top"><span>Aim range</span><output></output></span><input type="range" min="0" max="1000" step="10" value="0" data-key="aa_dist" data-unit=" m"></label>
+              <details>
+                <summary>Why calibration matters</summary>
+                <p>It is the number of mouse counts that move the crosshair one pixel, times 100. Run <b>AIMTEST.bat</b> with the game focused and enter the value it prints. Left at 100 the assist assumes one count is one pixel and converges far too slowly.</p>
+              </details>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>Silent aim</h2>
+            <div class="rows">
+              <p>Aim assist and silent aim always skip dead/zero-health targets. The knocked and civilian filters are independent switches above; unknown state is not inferred from the pose.</p>
+              <label class="row"><span>Silent aim<small>Shots follow the chosen joint without moving the camera. Hold the bound key. Target group, range, visibility and team filters are shared with the aim assist.</small></span><input type="checkbox" data-key="sa_on"><i class="sw"></i></label>
+              <div class="bind">
+                <span>Hold key</span>
+                <button id="sabind" type="button">Mouse 5</button>
+              </div>
+              <label class="srow"><span class="top"><span>FOV radius</span><output></output></span><input type="range" min="30" max="900" step="10" value="300" data-key="sa_fov_px" data-unit=" px"></label>
+              <div class="row" style="cursor:default">
+                <span>Write path<small>Look = character look models, pinned with the target direction. Input = BattleInputModel yaw/pitch in radians with ShotLookOffset cleared. Both writes each.</small></span>
+                <select data-key="sa_mode">
+                  <option value="0">Look models</option>
+                  <option value="1">Input angles</option>
+                  <option value="2">Both</option>
+                </select>
+              </div>
+              <p id="sa-status" data-noi18n role="status">Silent aim: Off</p>
+              <details>
+                <summary>How it works</summary>
+                <p>It rewrites the look direction the client sends to the server (BattleInputModel) while your camera stays where you are looking. Server-side hit registration and movement prediction see the written angle; the local camera does not move. It cannot beat shotgun spread or a shot that the server rejects for another reason.</p>
+              </details>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Radar. -->
+      <section id="radar" role="tabpanel" aria-label="Radar" hidden>
+        <div class="phead">
+          <h1>Radar</h1>
+          <p>A top-down plot centred on you. The top of the circle is where you are looking.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h2>Settings</h2>
+            <div class="rows">
+              <label class="row"><span>Show radar</span><input type="checkbox" data-key="radar_on" checked><i class="sw"></i></label>
+              <label class="row"><span>Include world markers<small>Loot, containers, doors and vehicles</small></span><input type="checkbox" data-key="radar_world"><i class="sw"></i></label>
+              <label class="srow"><span class="top"><span>Radar range</span><output></output></span><input type="range" min="25" max="500" step="5" value="150" data-key="radar_range" data-unit=" m"></label>
+            </div>
+            <p>The outer ring marks the selected range. The centre arrow is you; downed players are drawn as hollow dots.</p>
+          </article>
+          <article class="card">
+            <h2>Legend</h2>
+            <div class="legend">
+              <span><i style="--c:#b8b8b8"></i>Clan</span>
+              <span><i style="--c:#cbcbcb"></i>Police coworkers</span>
+              <span><i style="--c:#9c9c9c"></i>Police</span>
+              <span><i style="--c:#898989"></i>Robbers</span>
+              <span><i style="--c:#ebebeb"></i>Loose items</span>
+              <span><i style="--c:#b4b4b4"></i>Loot nodes</span>
+              <span><i style="--c:#c6c6c6"></i>Containers</span>
+              <span><i style="--c:#c8c8c8"></i>Doors</span>
+              <span><i style="--c:#bababa"></i>Dropped loot</span>
+              <span><i style="--c:#a5a5a5"></i>Vehicle loot</span>
+              <span><i style="--c:#d6d6d6"></i>Vehicles</span>
+            </div>
+            <p>The visibility switches on the Players page also apply here.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Colors. -->
+      <section id="colors" role="tabpanel" aria-label="Colors" hidden>
+        <div class="phead">
+          <h1>Colors</h1>
+          <p>Marker palette. Role colours follow the character's role; the slots below are the shared ones.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h2>Markers</h2>
+            <div class="rows">
+              <div class="swatch"><span class="meta"><span>Default marker</span><span class="hex">#ffffff</span></span><input type="color" value="#999999" data-color="0"></div>
+              <div class="swatch"><span class="meta"><span>Downed marker</span><span class="hex">#ffffff</span></span><input type="color" value="#ffffff" data-color="5"></div>
+              <div class="swatch"><span class="meta"><span>Name</span><span class="hex">#ffffff</span></span><input type="color" value="#ffffff" data-color="6"></div>
+            </div>
+          </article>
+          <article class="card">
+            <h2>Labels &amp; reticle</h2>
+            <div class="rows">
+              <div class="swatch"><span class="meta"><span>Weapon</span><span class="hex">#ffffff</span></span><input type="color" value="#ffffff" data-color="7"></div>
+              <div class="swatch"><span class="meta"><span>Distance</span><span class="hex">#ffffff</span></span><input type="color" value="#ffffff" data-color="8"></div>
+              <div class="swatch"><span class="meta"><span>Armor</span><span class="hex">#ffffff</span></span><input type="color" value="#ffffff" data-color="9"></div>
+              <div class="swatch"><span class="meta"><span>Chams highlight</span><span class="hex">#E3D7FC</span></span><input type="color" value="#e3d7fc" data-color="10"></div>
+              <div class="swatch"><span class="meta"><span>Aim circle</span><span class="hex">#e6e6e6</span></span><input type="color" value="#bababa" data-color="14"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    <section id="misc" role="tabpanel" aria-label="Misc" hidden>
+      <div class="head">
+        <h1>Misc</h1>
+        <p>Utility options that do not belong to a single visual category.</p>
+      </div>
+      <div class="grid">
+          <article class="card">
+            <h2>Hitsounds <button type="button" id="snd-folder" title="Open sound folder" aria-label="Open sound folder" style="background:none;border:0;color:var(--faint-text);cursor:pointer;padding:0 2px;vertical-align:middle"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.8 4.2h4.1l1.3 1.6h7V12a.9.9 0 0 1-.9.9H2.7a.9.9 0 0 1-.9-.9z"/></svg></button>
+            <div class="rows">
+              <p>Click a name to preview it, and that sound becomes your hit sound.</p>
+              <div id="snd-user"></div>
+              <label class="srow"><span class="top"><span>Volume</span><output></output></span><input type="range" min="0" max="100" step="5" value="60" data-key="hit_sound_volume" data-unit="%"></label>
+              <label class="row" data-snd="0"><span>Ding</span><input type="radio" name="sndpick" data-key="hit_sound_preset" value="0" checked><i class="sw"></i></label>
+              <label class="row" data-snd="1"><span>Thud</span><input type="radio" name="sndpick" data-key="hit_sound_preset" value="1"><i class="sw"></i></label>
+              <label class="row" data-snd="2"><span>Metal</span><input type="radio" name="sndpick" data-key="hit_sound_preset" value="2"><i class="sw"></i></label>
+              <label class="row" data-snd="3"><span>Glass</span><input type="radio" name="sndpick" data-key="hit_sound_preset" value="3"><i class="sw"></i></label>
+              <label class="row" data-snd="4"><span>Double</span><input type="radio" name="sndpick" data-key="hit_sound_preset" value="4"><i class="sw"></i></label>
+              <label class="row" data-snd="5"><span>Low</span><input type="radio" name="sndpick" data-key="hit_sound_preset" value="5"><i class="sw"></i></label>
+              <label class="row" data-snd="6"><span>Sharp</span><input type="radio" name="sndpick" data-key="hit_sound_preset" value="6"><i class="sw"></i></label>
+              <label class="row" data-snd="7"><span>Square</span><input type="radio" name="sndpick" data-key="hit_sound_preset" value="7"><i class="sw"></i></label>
+            </div>
+          </article>
+
+        
+      </div>
+    </section>
+
+    </main>
+  </div>
+
+  <footer>
+    <span class="dot" id="fdot" aria-hidden="true"></span>
+    <span id="game" data-noi18n>Waiting for game</span>
+    <span id="preview">Preview</span>
+    <span class="keys">
+      <span><b>Insert</b> menu</span>
+      <span><b>F1</b> overlay</span>
+     <span><b>End</b> exit</span>
+    </span>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+"use strict";
+const bridge = window.chrome && window.chrome.webview;
+const send = message => { if (bridge) bridge.postMessage(message); };
+/* 收到自定义音效列表 */
+{
+  if (bridge && bridge.addEventListener) {
+    bridge.addEventListener("message", ev => {
+      const data = String(ev.data || "");
+      if (data.startsWith("sndfiles:") && window.__sndFiles) {
+        window.__sndFiles(data.slice(9).split("|").filter(Boolean));
+      }
+    });
+  }
+}
+const $ = id => document.getElementById(id);
+const all = (selector, root) => Array.prototype.slice.call((root || document).querySelectorAll(selector));
+
+if (!bridge) document.body.dataset.preview = "1";
+
+/* Pages. */
+const tabs = all("#rail [data-tab]");
+function activate(tab, focus) {
+  for (const candidate of tabs) {
+    const active = candidate === tab;
+    candidate.setAttribute("aria-selected", String(active));
+    candidate.tabIndex = active ? 0 : -1;
+    const page = $(candidate.dataset.tab);
+    if (page) page.hidden = !active;
+  }
+  $("pages").scrollTop = 0;
+  if (focus) tab.focus();
+}
+for (const tab of tabs) {
+  tab.addEventListener("click", () => activate(tab));
+}
+$("rail").addEventListener("keydown", event => {
+  const index = tabs.indexOf(document.activeElement);
+  if (index < 0) return;
+  let next = -1;
+  if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % tabs.length;
+  else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+  else if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = tabs.length - 1;
+  if (next >= 0) { event.preventDefault(); activate(tabs[next], true); }
+});
+
+/* Controls. */
+const controls = all("[data-key]");
+
+function paintRange(input) {
+  const min = Number(input.min), max = Number(input.max), value = Number(input.value);
+  const percent = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  input.style.setProperty("--pct", percent.toFixed(2) + "%");
+  const output = input.parentElement.querySelector("output");
+  if (!output) return;
+  const unit = input.dataset.unit || "";
+  output.textContent = (unit === " m" && value === 0) ? "Unlimited" : value + unit;
+}
+
+function wire(input) {
+  if (input.type === "range") paintRange(input);
+  const eventName = input.type === "range" ? "input" : "change";
+  input.addEventListener(eventName, () => {
+    if (input.type === "range") paintRange(input);
+    const raw = input.type === "checkbox" ? (input.checked ? 1 : 0)
+                                         : Math.round(Number(input.value) * Number(input.dataset.scale || 1));
+    send("set:" + input.dataset.key + ":" + raw);
+  });
+}
+controls.forEach(wire);
+
+/* Colors. */
+const swatches = all("[data-color]");
+for (const input of swatches) {
+  input.addEventListener("input", () => {
+    const hex = input.value;
+    const pairs = hex.slice(1).match(/../g) || ["00", "00", "00"];
+    const rgb = pairs.map(pair => parseInt(pair, 16));
+    const meta = input.parentElement.querySelector(".hex");
+    if (meta) meta.textContent = hex.toUpperCase();
+    send("col:" + input.dataset.color + ":" + rgb.join(","));
+  });
+}
+
+/* Key bind. */
+const keyNames = {
+  1: "LMB", 2: "RMB", 4: "MMB", 5: "Mouse 4", 6: "Mouse 5", 9: "Tab",
+  16: "Shift", 17: "Ctrl", 18: "Alt", 20: "Caps Lock", 32: "Space",
+  13: "Enter", 27: "Esc", 192: "`", 189: "-", 187: "="
+};
+let aimKey = 0x12, binding = false;
+let saKey = 0x06, saBinding = false;
+
+function keyName(value) {
+  if (value >= 112 && value <= 123) return "F" + (value - 111);
+  if (value >= 48 && value <= 90) return String.fromCharCode(value);
+  return keyNames[value] || "VK " + value;
+}
+function paintKey() {
+  const button = $("bind");
+  button.textContent = binding ? "Press a key" : keyName(aimKey);
+  button.classList.toggle("arm", binding);
+}
+function paintSaKey() {
+  const button = $("sabind");
+  button.textContent = saBinding ? "Press a key" : keyName(saKey);
+  button.classList.toggle("arm", saBinding);
+}
+function chooseKey(key) {
+  if (saBinding) {
+    saKey = key;
+    saBinding = false;
+    paintSaKey();
+    send("set:sa_key:" + key);
+    return;
+  }
+  aimKey = key;
+  binding = false;
+  paintKey();
+  send("set:aa_key:" + key);
+}
+$("bind").addEventListener("click", () => { binding = !binding; saBinding = false; paintKey(); paintSaKey(); });
+$("sabind").addEventListener("click", () => { saBinding = !saBinding; binding = false; paintKey(); paintSaKey(); });
+
+window.addEventListener("keydown", event => {
+  if (!binding && !saBinding) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (event.key === "Escape") { binding = false; saBinding = false; paintKey(); paintSaKey(); }
+  else if (event.keyCode) chooseKey(event.keyCode);
+}, true);
+
+window.addEventListener("mousedown", event => {
+  if (!binding && !saBinding) return;
+  const key = [1, 4, 2, 5, 6][event.button];
+  if (key) { event.preventDefault(); chooseKey(key); }
+}, true);
+
+/* Actions. */
+$("save").addEventListener("click", () => send("act:save"));
+$("load").addEventListener("click", () => send("act:load"));
+$("close").addEventListener("click", () => send("close:"));
+
+/* Drag/move. */
+const head = $("head");
+let drag = null;
+head.addEventListener("pointerdown", event => {
+  if (event.target.closest("button, input, select")) return;
+  drag = [event.screenX, event.screenY];
+  head.classList.add("dragging");
+  head.setPointerCapture(event.pointerId);
+});
+head.addEventListener("pointermove", event => {
+  if (!drag) return;
+  send("drag:" + [event.screenX, event.screenY,
+                  event.screenX - drag[0], event.screenY - drag[1]].join(","));
+});
+function endDrag() {
+  if (drag) send("dragend:");
+  drag = null;
+  head.classList.remove("dragging");
+}
+head.addEventListener("pointerup", endDrag);
+head.addEventListener("pointercancel", endDrag);
+
+/* Toast. */
+let toastTimer = 0;
+function toast(text) {
+  const box = $("toast");
+  box.textContent = text;
+  box.classList.add("up");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove("up"), 2400);
+}
+
+/* State. */
+function applyState(config) {
+  for (const input of controls) {
+    const value = config[input.dataset.key];
+    if (value === undefined || value === null) continue;
+    if (input.type === "checkbox") input.checked = Boolean(value);
+    else input.value = value / Number(input.dataset.scale || 1);
+    if (input.type === "range") paintRange(input);
+  }
+  if (config.colors) {
+    for (const input of swatches) {
+      const rgb = config.colors[input.dataset.color];
+      if (!rgb) continue;
+      const hex = "#" + rgb.map(v => v.toString(16).padStart(2, "0")).join("");
+      input.value = hex;
+      const meta = input.parentElement.querySelector(".hex");
+      if (meta) meta.textContent = hex.toUpperCase();
+    }
+  }
+  if (typeof config.aa_key === "number") { aimKey = config.aa_key; paintKey(); }
+  if (typeof config.sa_key === "number") { saKey = config.sa_key; paintSaKey(); }
+}
+
+function applyTelem(state) {
+  const capture = [state.capture_menu, state.capture_overlay];
+  const lives = Boolean(state.pid);
+  const targets = Number(state.targets || 0);
+  const pill = $("pill");
+  pill.dataset.live = lives ? "1" : "0";
+  pill.querySelector("em").textContent = lives
+    ? (targets === 0 ? "Game found - waiting for player data" : targets === 1 ? "1 player" : targets + " players")
+    : "No game process";
+  $("fdot").dataset.live = lives ? "1" : "0";
+  $("game").textContent = lives ? "Game found (PID " + state.pid + ")" : "Waiting for game process";
+  $("los").textContent = ["Off", "Loading", "Ready"][state.los] || "Off";
+  $("los").dataset.bad = state.los === 1 ? "1" : "0";
+  const revealState = Number(state.reveal_state || 0);
+  const revealFields = Number(state.reveal_fields || 0);
+  const revealSkipped = Number(state.reveal_skipped || 0);
+  $("reveal-status").textContent = "Inventory reveal patch: " +
+    (revealState === 2 ? "Active (" + revealFields + " timers)"
+     : revealState === 1 ? "Searching for descriptions"
+     : revealState === 3 ? "Not found in this scene"
+     : "Off") +
+    (revealSkipped ? " | skipped " + revealSkipped : "");
+  const saState = Number(state.sa_state || 0);
+  const weaponLabel = value => ["Off", "Data writes verified (effect unconfirmed)", "Model unavailable", "Read/write refused", "Visual only - shot spread model unavailable", "Paused - menu open", "Paused - game not focused", "Paused - invalid scene/player data", "Paused - stale snapshot"][Number(value || 0)] || "Unknown";
+  const recoilLabel = value => ({
+    0:"Off", 5:"Paused - menu open", 6:"Paused - game not focused",
+    7:"Paused - invalid scene/player data", 8:"Paused - stale snapshot",
+    9:"Waiting for left + right mouse buttons",
+    10:"Mouse input issued (effect unverified)", 11:"SendInput failed"
+  })[Number(value || 0)] || "Unknown";
+  const saWrites = Number(state.sa_writes || 0);
+  $("sa-status").textContent = "Silent aim: " +
+    (saState === 1 ? "Aiming (" + saWrites + " writes)"
+     : saState === 2 ? "Held - no target"
+     : saState === 3 ? "Write refused by the driver"
+     : saState === 4 ? "Target found - look model not resolved"
+     : "Off");
+}
+
+bridge && bridge.addEventListener("message", event => {
+  const data = String(event.data || "");
+  const cut = data.indexOf(":");
+  const kind = cut < 0 ? data : data.slice(0, cut);
+  const payload = cut < 0 ? "" : data.slice(cut + 1);
+  if (kind === "toast") { toast(payload); return; }
+  if (kind === "state") {
+    try { applyState(JSON.parse(payload)); } catch (error) { toast("Bad state payload"); }
+    return;
+  }
+  if (kind === "telem") {
+    try { applyTelem(JSON.parse(payload)); } catch (error) { /* ignore malformed telemetry */ }
+  }
+});
+
+/* Escape closes the menu, unless a key capture is in progress. */
+window.addEventListener("keydown", event => {
+  if (binding || event.key !== "Escape") return;
+  send("close:");
+});
+
+paintKey();
+
+  /* 音效试听：点击名称即试听，同时设为当前音效 */
+  document.addEventListener("click", event => {
+    const row = event.target.closest ? event.target.closest("[data-snd]") : null;
+    if (!row) return;
+    const idx = Number(row.dataset.snd);
+    if (!Number.isFinite(idx)) return;
+    const radio = row.querySelector("input[type=radio]");
+    if (radio) { radio.checked = true; send("set:hit_sound_preset:" + idx); }
+    send("snd:" + idx);
+  }, true);
+send("hello:");
+  /* 打击音效：打开文件夹 + 渲染自定义音效列表 */
+  const sndUserBox = document.getElementById("snd-user");
+  window.__sndFiles = function (names) {
+    if (!sndUserBox) return;
+    sndUserBox.innerHTML = "";
+    names.slice(0, 24).forEach(function (name, i) {
+      const row = document.createElement("label");
+      row.className = "row";
+      row.dataset.snd = String(8 + i);
+      row.innerHTML = "<span>" + name.replace(/\.wav$/i, "") + "</span>" +
+        '<input type="radio" name="sndpick" data-key="hit_sound_preset" value="' + (8 + i) + '"><i class="sw"></i>';
+      sndUserBox.appendChild(row);
+    });
+  };
+  const folderBtn = document.getElementById("snd-folder");
+  if (folderBtn) folderBtn.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    send("sndopen:");
+    setTimeout(function () { send("sndscan:"); }, 500);
+  });
+
+
+/* Deep link: menu.html#aim opens that page. Harmless in the overlay, useful
+   when the page is opened in a browser for layout work. */
+const linked = tabs.find(tab => "#" + tab.dataset.tab === location.hash);
+if (linked) {
+  activate(linked);
+  /* The browser also scrolls the fragment into view; undo it so the page
+     header is not clipped under the top edge. */
+  requestAnimationFrame(() => { $("pages").scrollTop = 0; });
+}
+window.addEventListener("hashchange", () => {
+  const target = tabs.find(tab => "#" + tab.dataset.tab === location.hash);
+  if (target) activate(target);
+});
+</script>
+<script>
+/* ── Otaelove 双语层 ──────────────────────────────────────────
+   英文原文 → 中文映射；切换时把文本节点和属性换掉，切回英文用原文恢复。
+   语言选择存 localStorage，下次打开记住。 */
+(function () {
+  var ZH = {
+    /* 标签页 */
+    "Players": "玩家", "Labels": "标签", "Loot": "物资", "Aim": "瞄准",
+    "Radar": "雷达", "Colors": "颜色", "Misc": "杂项", "Utility options that do not belong to a single visual category.": "不属于单一视觉分类的实用选项。",
+    /* 页头 */
+    "Save": "保存", "Load": "读取", "No game": "无游戏", "Waiting for game": "等待游戏",
+    /* 通用 */
+    "Visibility": "可见性", "Rendering": "渲染", "Text lines": "文本行",
+    "Preview": "预览", "Ranges": "范围", "Targeting": "目标选择",
+    "Legend": "图例", "Markers": "标记", "Settings": "设置",
+    "Rarity filter": "稀有度过滤", "Weapon": "武器", "Write path": "写入路径",
+    "How it works": "工作原理", "Sources": "数据来源", "Both": "两者",
+    "Look models": "视线模型", "Input angles": "输入角度", "Off": "关闭",
+    "menu": "菜单", "overlay": "叠加层", "exit": "退出", "Insert menu": "Insert 菜单", "F1 overlay": "F1 叠加层",
+    /* Players 页 */
+    "Enable overlay": "启用叠加层",
+    "Master switch for every ESP layer": "ESP 总开关",
+    "Streamer Mode": "直播模式",
+    "Exclude menu and overlay from supported Windows capture. Discord compatibility is not guaranteed.":
+      "在支持的 Windows 捕获中排除菜单与叠加层。不保证 Discord 兼容。",
+    "Capture exclusion: Off": "捕获排除：关闭",
+    "Reader: Waiting for status": "读取器：等待状态",
+    "Reader: idle timing=unavailable | Backend unavailable": "读取器：空闲 timing=unavailable | 后端不可用",
+    "Overlay FPS: Measuring (target 240)": "叠加层帧率：测量中（目标 240）",
+    "Boxes": "方框", "Skeleton": "骨骼", "Head marker": "头部标记",
+    "Chams": "透视高亮",
+    "Highlights the body through geometry": "穿透几何体高亮身体",
+    "Show own character": "显示自己",
+    "ESP range (available game data only)": "ESP 距离（仅可用游戏数据）",
+    "Skeleton range": "骨骼距离",
+    "Line width": "线宽",
+    "What the overlay draws around other characters, and how it decides who counts as friendly.":
+      "叠加层在其他角色周围绘制的内容，以及如何判定友方。",
+    /* Labels 页 */
+    "Text attached to each marker. Every line costs vertical space, so enable only what you read mid-fight.":
+      "每个标记附加的文本。每行都占用垂直空间，只开启战斗中需要读的项。",
+    "Names": "名字", "Held weapon": "手持武器", "Distance": "距离",
+    "Distance in metres": "距离（米）", "Armor": "护甲", "Crouching": "蹲伏",
+    "Health": "血量",
+    "Not replicated for remote players in this build": "本版本远程玩家不复制此项",
+    "Local player only; remote health is not replicated": "仅本地玩家；远程血量不复制",
+    "Shows an A badge when armoured": "有护甲时显示 A 标记",
+    "Weapon label, armour badge": "武器标签、护甲标记",
+    "Name, or the marker id if unnamed": "名字，未命名时显示标记 ID",
+    "How the stack reads on a target, top to bottom:": "目标上的信息堆叠顺序（从上到下）：",
+    "Distance is measured from the camera, matching what the game reports, not from the character root.":
+      "距离从相机测量，与游戏自身报告一致，不基于角色根节点。",
+    "Default marker": "默认标记", "Downed marker": "倒地标记",
+    "Drawn in the clan colour": "以战队颜色绘制",
+    /* Loot 页 */
+    "World items, containers and nodes, filtered by rarity. Rarity filters apply to loose items and loot nodes alike.":
+      "世界物品、容器与节点，按稀有度过滤。稀有度过滤对散落物品与物资节点同样生效。",
+    "Unchecking a tier hides it everywhere it is drawn, including dropped and vehicle loot.":
+      "取消勾选会在所有绘制处隐藏该等级，包括掉落物与车辆物资。",
+    "Loose items": "散落物品", "Containers": "容器", "Doors": "门",
+    "Vehicles": "车辆", "Vehicle markers": "车辆标记", "Vehicle chams": "车辆透视",
+    "Vehicle occupants": "车内乘员", "Vehicle loot": "车辆物资",
+    "Dropped loot": "掉落物资", "Loot nodes": "物资节点",
+    "Include world markers": "包含世界标记",
+    "Seated characters use the vehicle transform; skeletons are suppressed in a car.":
+      "乘员使用车辆变换；车内不绘制骨骼。",
+    "Only when seat data is readable": "仅当座位数据可读时",
+    "Fast loot reveal": "快速物资显示", "Instant Inventory Reveal": "立即显示背包",
+    "Independent of Fast loot. Enable here, then hold left + right click in-game. One sequence per hold; effect unverified.":
+      "与快速物资独立。在此启用后于游戏内按住左右键。每次按住执行一次；效果未验证。",
+    "Independent of No Recoil. Shortens local scan, shine and icon phases; it cannot make server item data arrive sooner. Session only.":
+      "与无后坐独立。缩短本地扫描、发光与图标阶段；无法让服务器物品数据更早到达。仅本次会话。",
+    "Inventory reveal patch: Off": "背包显示补丁：关闭",
+    "No rarity": "无稀有度", "Common": "普通", "Uncommon": "罕见", "Rare": "稀有",
+    "Epic": "史诗", "Legendary": "传说", "Exotic": "异域",
+    /* Aim 页 */
+    "Aim assist": "辅助瞄准", "Silent aim": "静默瞄准",
+    "Aim assist and silent aim always skip dead/zero-health targets. The knocked and civilian filters are independent switches above; unknown state is not inferred from the pose.":
+      "辅助瞄准与静默瞄准始终跳过死亡/零血量目标。倒地与平民为上方独立开关；未知状态不根据姿态推断。",
+    "Aim Assist and Silent Aim skip players with a validated future knockout end time. Does not hide ESP.":
+      "跳过具有已验证击倒结束时间的玩家。不影响 ESP 显示。",
+    "Skip Citizen and Civilian (including hubber) in Aim Assist and Silent Aim.":
+      "在辅助/静默瞄准中跳过市民与平民。",
+    "Ignore civilians": "忽略平民", "Ignore knocked players": "忽略倒地玩家",
+    "Hold key": "按住键", "Hold the bound key to engage": "按住绑定键生效",
+    "Smoothing (0 = direct, 10 = gradual)": "平滑（0 = 直接，10 = 渐进）",
+    "Target group": "目标部位", "Closest body joint": "最近身体关节",
+    "Nearest joint inside the group": "组内最近关节",
+    "Closest target first": "最近目标优先",
+    "Head": "头部", "Chest & spine": "胸与脊柱", "Pelvis & hips": "骨盆与髋",
+    "Arms": "手臂", "Hands & fingers": "手与手指", "Legs": "腿部",
+    "Feet & toes": "脚与脚趾", "Neck & shoulders": "颈与肩", "Face": "面部",
+    "Collision data": "碰撞数据",
+    "Skip targets behind collision geometry": "跳过被几何体遮挡的目标",
+    "Visible only": "仅可见", "FOV radius": "视场半径",
+    "Draw FOV circle": "绘制视场圆", "Aim circle": "瞄准圈", "Chams highlight": "透视高亮", "Use custom highlight color": "使用自定义高亮色", "Hit sound": "击中音效", "Hitsounds": "打击音效", "Volume": "音量", "Click a name to preview it, and that sound becomes your hit sound.": "点击名称试听，该音效同时设为击中音。", "Plays a short tone when a target is hit or downed.": "击中或击倒目标时播放提示音。", "Off: colour by role (police blue, robber red). On: use the Chams highlight colour from the Colors page.": "关闭：按角色着色（警察蓝、劫匪红）。开启：使用「颜色」页里的透视高亮色。",
+    "Aim range": "瞄准距离",
+    "Moves the mouse toward a joint inside the FOV circle. It uses the same camera as the ESP, so it costs no extra reads.":
+      "将鼠标移向视场圈内的关节。与 ESP 使用同一相机，不产生额外读取。",
+    "Shots follow the chosen joint without moving the camera. Hold the bound key. Target group, range, visibility and team filters are shared with the aim assist.":
+      "子弹跟随选定关节而相机不动。按住绑定键。部位/距离/可见性/队伍过滤与辅助瞄准共用。",
+    "It rewrites the look direction the client sends to the server (BattleInputModel) while your camera stays where you are looking. Server-side hit registration and movement prediction see the written angle; the local camera does not move. It cannot beat shotgun spread or a shot that the server rejects for another reason.":
+      "改写客户端发送给服务器的视线方向（BattleInputModel），相机保持你的视角。服务器端命中判定与移动预测看到写入角度；本地相机不移动。无法克服霰弹扩散或被服务器因其他原因拒绝的射击。",
+    "Look = character look models, pinned with the target direction. Input = BattleInputModel yaw/pitch in radians with ShotLookOffset cleared. Both writes each.":
+      "Look = 角色视线模型，锁定目标方向。Input = BattleInputModel 弧度 yaw/pitch，清除 ShotLookOffset。两者各写一次。",
+    "FloatData.Value, WeaponSpreadArgs spread/ray offsets, and visual spread. Class-validated, but server-side effect is not confirmed.":
+      "FloatData.Value、WeaponSpreadArgs 扩散/射线偏移、视觉扩散。经类校验，但服务器端效果未确认。",
+    "No Recoil": "无后坐", "No spread (experimental)": "无扩散（实验）",
+    "Recoil: Off": "后坐：关闭", "Spread: Off": "扩散：关闭",
+    "Mouse calibration": "鼠标校准", "Why calibration matters": "为何校准重要",
+    "It is the number of mouse counts that move the crosshair one pixel, times 100. Run":
+      "使准星移动一个像素所需的鼠标计数 ×100。运行",
+    "with the game focused and enter the value it prints. Left at 100 the assist assumes one count is one pixel and converges far too slowly.":
+      "并保持游戏聚焦，输入它打印的值。保持 100 时假设一个计数即一像素，收敛过慢。",
+    /* Radar 页 */
+    "Show radar": "显示雷达", "Radar range": "雷达距离",
+    "A top-down plot centred on you. The top of the circle is where you are looking.":
+      "以你为中心的俯视图。圆心上方为你的视线方向。",
+    "The outer ring marks the selected range. The centre arrow is you; downed players are drawn as hollow dots.":
+      "外环标记选定范围。中心箭头是你；倒地玩家以空心点表示。",
+    "The visibility switches on the Players page also apply here.":
+      "玩家页的可见性开关同样作用于此处。",
+    /* Colors 页 */
+    "Marker palette. Role colours follow the character's role; the slots below are the shared ones.":
+      "标记配色。角色颜色跟随角色身份；下列为共享槽位。",
+    "Civilian grey, citizen green, cop blue, robber red.":
+      "平民灰、市民绿、警察蓝、劫匪红。",
+    "Clan": "战队", "Clan members": "战队成员", "Target clan members": "瞄准战队成员",
+    "Police": "警察", "Police coworkers": "警察同事", "Target police coworkers": "瞄准警察同事",
+    "Robbers": "劫匪", "Civilian": "平民",
+    /* 无障碍/提示 */
+    "Menu sections": "菜单分区", "Close menu": "关闭菜单", "Close (Esc)": "关闭（Esc）",
+    "Language": "语言"
+  };
+  var ATTRS = ["placeholder", "title", "aria-label"];
+  /* NavigateToString 的文档源为 null，localStorage 会抛异常，必须容错 */
+  function store_get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function store_set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  var lang = store_get("ota_lang") || "zh";
+
+  function walk() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      var raw = n.nodeValue;
+      if (!raw) continue;
+      /* 每帧被 JS 重写的状态节点不参与翻译，否则会中英文来回跳 */
+      var pn = n.parentNode, skipNode = false;
+      while (pn && pn !== document.body) {
+        if (pn.hasAttribute && pn.hasAttribute('data-noi18n')) { skipNode = true; break; }
+        pn = pn.parentNode;
+      }
+      if (skipNode) continue;
+      if (!n.__otaEn) n.__otaEn = raw;      /* 第一次见到就记住英文原文 */
+      var base = n.__otaEn;
+      var bk = base.trim();
+      if (!bk || !(bk in ZH)) continue;     /* 用原文做键，而不是当前文本 */
+      var lead = base.match(/^\s*/)[0], trail = base.match(/\s*$/)[0];
+      var want = lang === "zh" ? ZH[bk] : bk;
+      if (n.nodeValue !== lead + want + trail) n.nodeValue = lead + want + trail;
+    }
+    var els = document.querySelectorAll("[placeholder],[title],[aria-label]");
+    for (var i = 0; i < els.length; i++) {
+      for (var a = 0; a < ATTRS.length; a++) {
+        var at = ATTRS[a];
+        if (!els[i].hasAttribute(at)) continue;
+        var store = "__otaEn_" + at;
+        if (!els[i][store]) els[i][store] = els[i].getAttribute(at);
+        var vb = els[i][store];
+        if (!(vb in ZH)) continue;
+        var vw = lang === "zh" ? ZH[vb] : vb;
+        if (els[i].getAttribute(at) !== vw) els[i].setAttribute(at, vw);
+      }
+    }
+    var bz = document.getElementById("lang-zh"), be = document.getElementById("lang-en");
+    if (bz) bz.style.opacity = (lang === "zh") ? "1" : "0.45";
+    if (be) be.style.opacity = (lang === "en") ? "1" : "0.45";
+  }
+
+  window.__otaToggle = function () {
+    window.__otaSetLang(lang === "zh" ? "en" : "zh");
+  };
+  window.__otaGetLang = function () { return lang; };
+  window.__otaSetLang = function (l) {
+    lang = l;
+    store_set("ota_lang", l);
+    walk();
+  };
+
+  function bind() {
+    /* 事件委托：按钮节点被页面重渲染替换后依然有效 */
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== document.body) {
+        if (t.id === "lang") { window.__otaToggle(); e.preventDefault(); return; }
+        t = t.parentNode;
+      }
+    }, true);
+    /* Ctrl+L 快速切换语言 */
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey && (e.key === "l" || e.key === "L")) {
+        window.__otaToggle();
+        e.preventDefault();
+      }
+    }, true);
+    walk();
+    setInterval(walk, 500);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
+</script>
+
+<style id="fa-theme">
+/* ── Fatality ClickGUI 风格（最终覆盖层，用 ID 选择器压过 Harbour 主题）──
+   参考 BanCN-Re/FatalityClickGui FaTheme：炭黑表面 / 三文鱼红 #ffffff /
+   左侧 98px 分类栏 / 40px 头部 / 25.5px 行高 / 分组标题压卡片上边缘 */
+
+#app{
+  --bg:#151515;--surface:#1c1c1c;--surface-2:#191919;--raise:#222222;
+  --line:#242424;--hair:#1f1f1f;--text:#ededed;--muted:#666666;
+  --faint:#4a4a4a;--faint-text:#5f5f5f;--accent:#ffffff;--accent-soft:#ffffff1f;
+  --ok:#ffffff;--warn:#b8b8b8;--bad:#ffffff;--r:4px;--pad:10px;--rail:98px;
+  background:#151515!important;
+  border:1px solid #262626!important;
+  border-radius:4px!important;
+  box-shadow:0 18px 50px #000000a6!important;
+}
+
+/* 头部 40px */
+#head{
+  height:40px!important;
+  padding:0 8px 0 10px!important;
+  gap:9px!important;
+  background:#1c1c1c!important;
+  border-bottom:1px solid #111111!important;
+}
+#head .brand{gap:7px}
+#head .brand svg{
+  width:15px!important;height:15px!important;
+  background:none!important;padding:0!important;border-radius:0!important;
+  color:#ffffff!important;
+}
+#head .brand b{font-size:13px;font-weight:600;letter-spacing:.02em;color:#ededed}
+#head .brand span{font-size:8.5px;letter-spacing:.14em;color:#5f5f5f}
+
+/* 状态胶囊 / 按钮 */
+#head .pill{
+  height:20px!important;padding:0 8px!important;border-radius:3px!important;
+  background:#161616!important;border:1px solid #242424!important;
+  color:#666!important;font-size:10px!important;
+}
+#head .pill i{width:5px;height:5px}
+#head .pill[data-live="1"]{color:#d2d2d2!important;border-color:#2e2e2e!important;background:#191919!important}
+#head .pill[data-live="1"] i{background:#ffffff!important;box-shadow:0 0 0 3px #ffffff1a!important}
+
+#head .btn{
+  height:20px!important;padding:0 9px!important;border-radius:3px!important;
+  background:#1c1c1c!important;border:1px solid #262626!important;
+  color:#8a8a8a!important;font-size:10.5px!important;font-weight:500!important;
+}
+#head .btn:hover{background:#222222!important;border-color:#333333!important;color:#d2d2d2!important}
+#head .btn.icon{width:20px!important;font-size:13px!important}
+#head #save{background:#1c1c1c!important;color:#8a8a8a!important;border-color:#262626!important;font-weight:500!important}
+
+/* 搜索框 */
+#fa-search{
+  flex:0 1 150px;min-width:80px;margin-left:auto;
+  height:20px;padding:0 8px;
+  background:#161616;border:1px solid #242424;border-radius:3px;
+  color:#e4e4e4;font-size:10.5px;outline:none;
+}
+#fa-search::placeholder{color:#4a4a4a}
+#fa-search:focus{border-color:#ffffff55}
+
+/* 主体：左栏 + 内容 */
+.body{
+  flex-direction:row!important;
+  background:#151515!important;
+  min-height:0;
+}
+#rail{
+  width:98px!important;flex:0 0 98px!important;
+  flex-direction:column!important;
+  padding:6px 0!important;gap:0!important;
+  background:#171717!important;
+  border:0!important;border-right:1px solid #111111!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+}
+#rail button{
+  position:relative!important;
+  width:100%!important;flex:0 0 24px!important;height:24px!important;
+  padding:0 9px 0 11px!important;border-radius:3px!important;
+  background:transparent!important;color:#666!important;
+  font-size:11px!important;font-weight:400!important;
+  display:flex!important;align-items:center!important;gap:6px!important;
+  white-space:nowrap!important;overflow:hidden!important;
+}
+#rail button svg{width:12px!important;height:12px!important;opacity:.7;flex:none}
+#rail button:hover{background:#1c1c1c!important;color:#9a9a9a!important}
+#rail button[aria-selected="true"]{
+  background:#222222!important;color:#eaeaea!important;
+}
+#rail button[aria-selected="true"] svg{opacity:1;color:#ffffff!important}
+#rail button[aria-selected="true"]::before{
+  content:""!important;display:block!important;
+  position:absolute!important;left:0!important;top:4px!important;bottom:4px!important;
+  width:2px!important;background:#ffffff!important;border-radius:1px!important;
+}
+
+/* 内容区 */
+main#pages{
+  flex:1 1 auto!important;min-width:0!important;
+  padding:10px 10px 6px!important;
+  background:#151515!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  scrollbar-gutter:stable;
+}
+#pages .phead{padding:0 2px 9px!important}
+#pages .phead h1{
+  font-size:10px!important;font-weight:600!important;
+  letter-spacing:.14em!important;text-transform:uppercase;
+  color:#ededed!important;
+}
+#pages .phead p{display:none!important}
+
+/* 分组卡片 */
+#pages .grid{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(188px,1fr))!important;
+  gap:13.5px!important;align-items:start;
+}
+#pages .card{
+  position:relative!important;
+  margin-top:6px!important;
+  padding:0!important;
+  background:#1c1c1c!important;
+  border:1px solid #222222!important;
+  border-radius:3.5px!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+#pages .card > h2{
+  position:absolute!important;top:-6px!important;left:9px!important;
+  margin:0!important;padding:0 5px!important;
+  background:#151515!important;
+  font-size:9px!important;font-weight:600!important;
+  letter-spacing:.12em!important;text-transform:uppercase;
+  color:#666!important;
+}
+#pages .card > .rows{padding:8px 10px 6px!important}
+#pages .card > p{
+  margin:0!important;padding:0 10px 8px!important;
+  color:#5f5f5f!important;font-size:9.5px!important;line-height:1.5!important;
+}
+
+/* 行 */
+#pages .row{
+  min-height:25.5px!important;
+  gap:10px!important;
+  border-top:1px solid #1f1f1f!important;
+  cursor:pointer;
+}
+#pages .rows > .row:first-child{border-top:0!important}
+#pages .row > span{font-size:11px!important;color:#e4e4e4!important}
+#pages .row small{font-size:9px!important;color:#5f5f5f!important;line-height:1.3}
+#pages .row:hover > span{color:#f4f4f4!important}
+
+/* 开关 */
+#pages i.sw{
+  width:17.5px!important;height:9px!important;border-radius:999px!important;
+  background:#161616!important;border:1px solid #2c2c2c!important;
+  flex:none;
+}
+#pages i.sw::after{
+  width:5.5px!important;height:5.5px!important;
+  top:0.6px!important;left:0.8px!important;
+  background:#5a5a5a!important;border-radius:50%!important;
+}
+#pages input[type=checkbox]:checked + i.sw{
+  background:#ffffff!important;border-color:#ffffff!important;
+}
+#pages input[type=checkbox]:checked + i.sw::after{
+  transform:translateX(8.2px)!important;background:#0d0d0d!important;
+}
+
+/* 状态行 */
+
+
+/* 其他控件 */
+#pages .srow{border-top:1px solid #1f1f1f!important;min-height:25.5px!important}
+#pages .srow .top{font-size:11px!important;color:#e4e4e4!important}
+#pages .chip{
+  height:16px!important;padding:0 6px!important;border-radius:2.5px!important;
+  background:#161616!important;border:1px solid #2a2a2a!important;
+  color:#8a8a8a!important;font-size:9.5px!important;
+}
+#pages .chip:has(input:checked){border-color:#ffffff55!important;background:#1f1f1f!important;color:#ededed!important}
+#pages input[type=range]{accent-color:#ffffff!important}
+#pages input[type=text],#pages input[type=number],#pages select{
+  height:19px!important;padding:0 6px!important;
+  background:#161616!important;border:1px solid #2a2a2a!important;border-radius:2.5px!important;
+  color:#e4e4e4!important;font-size:10.5px!important;
+}
+#pages .swatch .meta b{font-size:11px!important;color:#e4e4e4!important}
+#pages .swatch .hex{font-size:9.5px!important;color:#5f5f5f!important}
+#pages .legend{font-size:9.5px!important;color:#5f5f5f!important}
+
+/* 底部 22px */
+footer{
+  height:22px!important;padding:0 10px!important;
+  background:#1c1c1c!important;border-top:1px solid #111111!important;
+  font-size:9.5px!important;color:#5f5f5f!important;
+}
+footer .dot{width:5px;height:5px;background:#3a3a3a}
+footer .dot[data-live="1"]{background:#ffffff}
+footer .keys b{color:#8a8a8a;font-weight:600}
+
+/* 滚动条 */
+main#pages::-webkit-scrollbar,#rail::-webkit-scrollbar{width:6px}
+main#pages::-webkit-scrollbar-thumb,#rail::-webkit-scrollbar-thumb{background:#2a2a2a;border:0;border-radius:3px}
+main#pages::-webkit-scrollbar-track,#rail::-webkit-scrollbar-track{background:transparent}
+
+
+/* ── FA 预览卡片：随开关实时联动 ───────────────────── */
+.fa-preview{overflow:visible!important;grid-column:span 2}
+.fp-stage{
+  position:relative;height:226px;
+  display:flex;align-items:center;justify-content:center;
+  background:#151515;border-radius:3px;margin:2px 0 0;
+}
+
+/* 名字牌 */
+.fp-tag{
+  position:absolute;left:50%;top:6px;transform:translateX(-50%);
+  min-width:112px;padding:3px 9px 5px;
+  background:#0d0d0d;border:1px solid #2c2c2c;border-radius:3px;
+  text-align:center;line-height:1.25;
+}
+.fp-tag b{display:block;font-size:10.5px;font-weight:600;color:#ededed}
+.fp-line{display:flex;justify-content:center;gap:8px;margin-top:1px}
+.fp-line em{font-style:normal;font-size:8.5px;color:#ffffff;font-variant-numeric:tabular-nums}
+.fp-line em.m{color:#8a8a8a}
+.fp-bar{display:block;height:2px;margin-top:3px;background:#2e2e2e;border-radius:1px;overflow:hidden}
+.fp-bar s{display:block;height:100%;background:#ffffff;text-decoration:none}
+.fp-badges{display:flex;justify-content:center;gap:4px;margin-top:3px}
+.fp-badges em{
+  font-style:normal;font-size:7.5px;letter-spacing:.06em;
+  padding:0 4px;border-radius:2px;
+  background:#1f1f1f;border:1px solid #2e2e2e;color:#c8c8c8;
+}
+
+/* ESP 框 + 模型 */
+.fp-box{
+  position:relative;width:78px;height:120px;margin-top:26px;
+  border:1.5px solid #ffffff;border-radius:2px;
+  box-shadow:0 0 0 1px #ffffff1f;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .12s,box-shadow .12s;
+}
+.fp-figure{position:relative;width:44px;height:74px;transition:transform .12s;z-index:1}
+.fp-figure i{position:absolute;display:block;border-radius:1px;transition:background .12s,box-shadow .12s}
+.fp-head{width:19px;height:17px;left:12.5px;top:0;background:#4a4a4a;box-shadow:inset 0 -3px 0 #3a3a3a}
+.fp-body{width:22px;height:28px;left:11px;top:19px;background:#333333}
+.fp-arm{width:7px;height:26px;top:19px;background:#3c3c3c}
+.fp-arm.l{left:2px}
+.fp-arm.r{right:2px}
+.fp-leg{width:9px;height:26px;top:48px;background:#2c2c2c}
+.fp-leg.l{left:12px}
+.fp-leg.r{right:12px}
+
+/* 骨骼线 */
+.fp-skel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.fp-skel line,.fp-skel circle{
+  stroke:#ffffff;stroke-width:1.5;fill:none;opacity:1;
+  filter:drop-shadow(0 0 2px #000000cc);
+}
+.fp-skel circle{fill:#ffffff;stroke:none}
+
+/* 头部标记 */
+.fp-headmk{
+  position:absolute;left:50%;top:6px;transform:translateX(-50%);
+  width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid #ffffff;
+}
+
+/* 状态切换 */
+#fp-demo.fp-nobox .fp-box{border-color:transparent!important;box-shadow:none!important}
+#fp-demo.fp-noskel .fp-skel{display:none}
+#fp-demo.fp-nohead .fp-headmk{display:none}
+#fp-demo.fp-cham .fp-head,
+#fp-demo.fp-cham .fp-body,
+#fp-demo.fp-cham .fp-arm,
+#fp-demo.fp-cham .fp-leg{
+  background:#6f6f6f!important;
+  box-shadow:0 0 8px #ffffff66;
+}
+#fp-demo.fp-cham .fp-body{background:#808080!important}
+#fp-demo.fp-noname .fp-name{display:none}
+#fp-demo.fp-nowpn .fp-wpn{display:none}
+#fp-demo.fp-noarmor .fp-armor{display:none}
+#fp-demo.fp-nodist .fp-dist{display:none}
+#fp-demo.fp-nohp .fp-hp{display:none}
+#fp-demo.fp-nohp .fp-bar{display:none}
+#fp-demo.fp-crouch .fp-figure{transform:scaleY(.74) translateY(9px)}
+
+/* 图例 */
+.fp-legend{
+  display:flex;gap:14px;justify-content:center;
+  padding:7px 10px 8px;font-size:9px;color:#8a8a8a;
+}
+.fp-legend span{display:flex;align-items:center;gap:5px}
+.fp-legend span::before{content:"";width:4px;height:4px;border-radius:50%;background:#ffffff;flex:none}
+
+</style>
+
+<script>
+/* 搜索过滤 */
+(function () {
+  function bind() {
+    var box = document.getElementById("fa-search");
+    if (!box) return;
+    box.addEventListener("input", function () {
+      var q = box.value.trim().toLowerCase();
+      var page = document.querySelector('#pages section[role="tabpanel"]:not([hidden])');
+      if (!page) return;
+      var cards = page.querySelectorAll(".card");
+      for (var i = 0; i < cards.length; i++) {
+        var rows = cards[i].querySelectorAll(".row, .srow, .swatch");
+        var any = 0;
+        for (var j = 0; j < rows.length; j++) {
+          var hit = !q || rows[j].textContent.toLowerCase().indexOf(q) >= 0;
+          rows[j].style.display = hit ? "" : "none";
+          if (hit) any++;
+        }
+        cards[i].style.display = (any || !q) ? "" : "none";
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
+</script>
+
+<script>
+/* 预览卡片与开关联动 */
+(function () {
+  var MAP = {
+    show_box:      ["fp-nobox",  true],   /* true = 开时移除该类 */
+    show_skeleton: ["fp-noskel", true],
+    show_head:     ["fp-nohead", true],
+    cham_on:       ["fp-cham",   false],  /* false = 开时添加该类 */
+    show_name:     ["fp-noname", true],
+    show_weapon:   ["fp-nowpn",  true],
+    show_distance: ["fp-nodist", true],
+  };
+  function apply() {
+    var demo = document.getElementById("fp-demo");
+    if (!demo) return;
+    for (var key in MAP) {
+      var el = document.querySelector('input[data-key="' + key + '"]');
+      if (!el) continue;
+      var cls = MAP[key][0], invert = MAP[key][1];
+      var on = !!el.checked;
+      var want = invert ? !on : on;
+      if (want) demo.classList.add(cls); else demo.classList.remove(cls);
+    }
+
+  }
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.matches && e.target.matches("input[data-key]")) apply();
+  }, true);
+  document.addEventListener("click", function () { setTimeout(apply, 0); }, true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+  setInterval(apply, 600);
+})();
+</script>
+</body>
+</html>

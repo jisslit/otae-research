@@ -1,0 +1,28 @@
+﻿# binaries
+*.exe
+*.dll
+*.sys
+*.obj
+*.lib
+*.pdb
+*.ilk
+*.exp
+
+# build output
+*.log
+build/
+out/
+dump_out/
+
+# secrets - never publish
+*.pfx
+*.cer
+*.pvk
+*.key
+*_backup*
+certs/
+
+# IDE
+.vs/
+.vscode/
+*.user
